@@ -1,0 +1,2 @@
+-- Sora Sanctuary Nairobi — spa tables (already applied to project kqktluyctqjbykssnegz)
+-- See migration "create_spa_tables". Tables: public.spa_appointments, public.spa_memberships (RLS enabled).

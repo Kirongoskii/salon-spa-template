@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --travertine: #F3EDE4;
+  --travertine-deep: #E8DFD2;
+  --espresso: #1C1618;
+  --espresso-elevated: #271F22;
+  --clay: #9C5B46;
+  --clay-light: #C98A72;
+  --eucalyptus: #4E6154;
+  --brass: #B99566;
+  --ink: #1C1618;
+  --hairline: rgba(28, 22, 24, 0.14);
+  --hairline-light: rgba(243, 237, 228, 0.16);
+}
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-dm), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, monospace;
+}
+
+html { scroll-behavior: smooth; background-color: var(--espresso); color: var(--ink); }
+body { background-color: var(--travertine); color: var(--ink); font-family: var(--font-sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+
+/* Motion stays active even when prefers-reduced-motion: reduce is set */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes kenBurns { 0% { transform: scale(1.02); } 50% { transform: scale(1.09) translate3d(-1%, -0.6%, 0); } 100% { transform: scale(1.02); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes breathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes lineGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes steamRise { 0% { opacity: 0; transform: translateY(10px) scaleX(1); } 40% { opacity: 0.35; } 100% { opacity: 0; transform: translateY(-60px) scaleX(1.4); } }
+
+.animate-fade-up { animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade-up-1 { animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+.animate-fade-up-2 { animation: fadeUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
+.animate-fade-up-3 { animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both; }
+.animate-kenburns { animation: kenBurns 28s ease-in-out infinite; will-change: transform; }
+.animate-marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.animate-marquee:hover { animation-play-state: paused; }
+.animate-breathe { animation: breathe 4s ease-in-out infinite; }
+.animate-drift { animation: drift 6s ease-in-out infinite; }
+.animate-line { transform-origin: left; animation: lineGrow 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+.animate-steam { animation: steamRise 5s ease-in-out infinite; }
+
+.reveal-hidden { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal-visible { opacity: 1; transform: translateY(0); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.candle-glow {
+  background-image:
+    radial-gradient(55% 45% at 15% 10%, rgba(156, 91, 70, 0.26) 0%, rgba(28, 22, 24, 0) 70%),
+    radial-gradient(45% 40% at 88% 85%, rgba(185, 149, 102, 0.14) 0%, rgba(28, 22, 24, 0) 68%);
+}
+.grain::after {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { scrollbar-width: none; }
+
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
+select { background-image: none; }

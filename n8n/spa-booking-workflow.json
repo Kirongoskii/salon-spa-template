@@ -1,0 +1,79 @@
+{
+  "name": "Sora Sanctuary — Spa Booking & Membership Intake",
+  "nodes": [
+    {
+      "id": "webhook-trigger",
+      "name": "Sora Sanctuary Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sora-sanctuary-intake",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "format-summary",
+      "name": "Format Reception & WhatsApp Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst d = body.data || {};\nreturn [{ json: {\n  event: body.event,\n  code: body.code,\n  receptionSummary: body.summary,\n  whatsappMessage: body.whatsappText,\n  clientName: d.client_name,\n  phone: d.phone,\n  email: d.email,\n  treatment: d.treatment_name || d.tier_name,\n  therapist: d.therapist,\n  date: d.appointment_date,\n  time: d.time_slot,\n  totalKsh: d.total_ksh || d.monthly_ksh,\n  payment: d.payment_option,\n  subject: `Sora Sanctuary · ${body.event === 'membership.created' ? 'Membership / gift request' : 'New ritual booking'} ${body.code}`,\n  receivedAt: new Date().toISOString()\n} }];"
+      }
+    },
+    {
+      "id": "owner-email",
+      "name": "Email Owner Alert (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        300
+      ],
+      "parameters": {
+        "sendTo": "bookings@sorasanctuary.co.ke",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.receptionSummary }}\\n\\n{{ $json.whatsappMessage }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Sora Sanctuary Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Reception & WhatsApp Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reception & WhatsApp Summary": {
+      "main": [
+        [
+          {
+            "node": "Email Owner Alert (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "note": "Set N8N_SPA_WEBHOOK_URL in Vercel to this workflow's production webhook URL. Connect your Gmail credential on the Gmail node after import."
+  }
+}
