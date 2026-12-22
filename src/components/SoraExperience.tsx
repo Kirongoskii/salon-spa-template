@@ -739,11 +739,11 @@ export default function SoraExperience() {
               <h2 className="mt-4 font-serif text-[44px] leading-[0.95] md:text-[60px]">{BRAND.address}</h2>
               <p className="mt-4 text-[14px] text-[#F3EDE4]/65">{BRAND.hours} · Complimentary parking for guests</p>
             </div>
-            <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:col-span-7 lg:grid-cols-[1.5fr_1fr_1.2fr]">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#F3EDE4]/50">Contact</p>
                 <a href={`https://wa.me/${BRAND.whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="mt-3 block font-mono text-[13px] hover:text-[#C98A72]">{BRAND.whatsapp}</a>
-                <a href={`mailto:${BRAND.email}`} className="mt-1 block text-[13px] text-[#F3EDE4]/80 hover:text-[#C98A72]">{BRAND.email}</a>
+                <a href={`mailto:${BRAND.email}`} className="mt-1 block whitespace-nowrap text-[13px] text-[#F3EDE4]/80 hover:text-[#C98A72]">{BRAND.email}</a>
               </div>
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#F3EDE4]/50]">Explore</p>
