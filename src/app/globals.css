@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --travertine: #F3EDE4;
-  --travertine-deep: #E8DFD2;
-  --espresso: #1C1618;
-  --espresso-elevated: #271F22;
-  --clay: #9C5B46;
-  --clay-light: #C98A72;
-  --eucalyptus: #4E6154;
-  --brass: #B99566;
-  --ink: #1C1618;
+  --travertine: #FAF1EE;
+  --travertine-deep: #F1E1DC;
+  --espresso: #3A2430;
+  --espresso-elevated: #4A3140;
+  --clay: #A4505F;
+  --clay-light: #E8A9B0;
+  --eucalyptus: #6E4A5E;
+  --brass: #E8A9B0;
+  --ink: #3A2430;
   --hairline: rgba(28, 22, 24, 0.14);
   --hairline-light: rgba(243, 237, 228, 0.16);
 }
@@ -17,7 +17,7 @@
 @theme inline {
   --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-dm), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono-code), ui-monospace, monospace;
+  --font-mono: var(--font-dm), system-ui, sans-serif;
 }
 
 html { scroll-behavior: smooth; background-color: var(--espresso); color: var(--ink); }
@@ -47,11 +47,7 @@ body { background-color: var(--travertine); color: var(--ink); font-family: var(
 .reveal-hidden { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
 .reveal-visible { opacity: 1; transform: translateY(0); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
 
-.candle-glow {
-  background-image:
-    radial-gradient(55% 45% at 15% 10%, rgba(156, 91, 70, 0.26) 0%, rgba(28, 22, 24, 0) 70%),
-    radial-gradient(45% 40% at 88% 85%, rgba(185, 149, 102, 0.14) 0%, rgba(28, 22, 24, 0) 68%);
-}
+.candle-glow { background-image: none; }
 .grain::after {
   content: "";
   position: absolute; inset: 0; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Bodoni_Moda, Jost } from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
-const dm = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-code", display: "swap" });
+const cormorant = Bodoni_Moda({ subsets: ["latin"], variable: "--font-cormorant", display: "swap" });
+const dm = Jost({ subsets: ["latin"], variable: "--font-dm", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Sora Sanctuary Nairobi — Holistic Spa, Hair Atelier & Botanical Wellness in Gigiri",
@@ -20,8 +19,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${dm.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen bg-[#F3EDE4] text-[#1C1618] antialiased selection:bg-[#9C5B46]/20">{children}</body>
+    <html lang="en" className={`${cormorant.variable} ${dm.variable}`}>
+      <body className="min-h-screen bg-[#FAF1EE] text-[#3A2430] antialiased selection:bg-[#A4505F]/20">{children}</body>
     </html>
   );
 }

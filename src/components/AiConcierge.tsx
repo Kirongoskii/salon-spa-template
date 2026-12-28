@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, X, Sparkles } from "lucide-react";
+import { ArrowUp, X, MessageCircle } from "lucide-react";
 import type { ConciergeAction } from "@/app/api/concierge/route";
 
 interface Msg { role: "user" | "assistant"; content: string; actions?: ConciergeAction[] }
@@ -10,7 +10,7 @@ const SUGGESTIONS = ["I'm stressed and need relief", "Bridal prep for my wedding
 
 export default function AiConcierge({ open, onClose, onAction }: { open: boolean; onClose: () => void; onAction: (a: ConciergeAction) => void }) {
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: "Karibu to Sora Sanctuary. I'm your wellness concierge — tell me how you wish to feel, and I'll recommend a ritual, quote the exact KSh total and reserve your time." },
+    { role: "assistant", content: "Karibu to Sora Sanctuary. Tell me what you're looking for and I'll suggest a treatment, give you the price and help you book." },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -52,23 +52,23 @@ export default function AiConcierge({ open, onClose, onAction }: { open: boolean
 
   return (
     <div className={`fixed inset-0 z-[70] ${open ? "pointer-events-auto" : "pointer-events-none"}`} aria-hidden={!open}>
-      <div onClick={onClose} className={`absolute inset-0 bg-[#1C1618]/55 backdrop-blur-[2px] transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0"}`} />
+      <div onClick={onClose} className={`absolute inset-0 bg-[#3A2430]/55 backdrop-blur-[2px] transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0"}`} />
       <aside
         role="dialog"
-        aria-label="AI Wellness Concierge"
-        className={`absolute right-0 top-0 flex h-full w-full max-w-[440px] flex-col border-l border-[#F3EDE4]/15 bg-[#1C1618] text-[#F3EDE4] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}
+        aria-label="Ask Sora"
+        className={`absolute right-0 top-0 flex h-full w-full max-w-[440px] flex-col border-l border-[#FAF1EE]/15 bg-[#3A2430] text-[#FAF1EE] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}
       >
-        <div className="flex items-center justify-between border-b border-[#F3EDE4]/15 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#FAF1EE]/15 px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#B99566]/50">
-              <Sparkles className="h-4 w-4 text-[#C98A72]" />
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#E8A9B0]/50">
+              <MessageCircle className="h-4 w-4 text-[#E8A9B0]" />
             </span>
             <div>
-              <p className="font-serif text-xl leading-none">Wellness Concierge</p>
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#F3EDE4]/55">Sora Sanctuary · Gigiri</p>
+              <p className="font-serif text-xl leading-none">Ask Sora</p>
+              <p className="mt-1 font-mono text-[13px] text-[#FAF1EE]/55 font-medium">Sora Sanctuary, Gigiri</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Close concierge" className="flex h-9 w-9 items-center justify-center border border-[#F3EDE4]/20 transition hover:border-[#C98A72]">
+          <button onClick={onClose} aria-label="Close concierge" className="flex h-9 w-9 items-center justify-center border border-[#FAF1EE]/20 transition hover:border-[#E8A9B0]">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -76,12 +76,12 @@ export default function AiConcierge({ open, onClose, onAction }: { open: boolean
         <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[88%] px-4 py-3 text-[14px] leading-relaxed ${m.role === "user" ? "bg-[#9C5B46] text-[#F9F3EC]" : "border border-[#F3EDE4]/12 bg-[#271F22]"}`}>
+              <div className={`max-w-[88%] px-4 py-3 text-[14px] leading-relaxed ${m.role === "user" ? "bg-[#A4505F] text-[#FFF8F5]" : "border border-[#FAF1EE]/12 bg-[#4A3140]"}`}>
                 <p className="whitespace-pre-line">{m.content}</p>
                 {m.actions && m.actions.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {m.actions.map((a, j) => (
-                      <button key={j} onClick={() => onAction(a)} className="border border-[#B99566]/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F3EDE4] transition hover:bg-[#B99566]/20">
+                      <button key={j} onClick={() => onAction(a)} className="border border-[#E8A9B0]/60 px-3 py-1.5 font-mono text-[13px] text-[#FAF1EE] transition hover:bg-[#E8A9B0]/20 font-medium">
                         {a.label} →
                       </button>
                     ))}
@@ -92,22 +92,22 @@ export default function AiConcierge({ open, onClose, onAction }: { open: boolean
           ))}
           {loading && (
             <div className="flex gap-1.5 px-2">
-              {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#C98A72] animate-breathe" style={{ animationDelay: `${i * 0.2}s` }} />)}
+              {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#E8A9B0] animate-breathe" style={{ animationDelay: `${i * 0.2}s` }} />)}
             </div>
           )}
         </div>
 
-        <div className="border-t border-[#F3EDE4]/15 px-5 pb-5 pt-3">
+        <div className="border-t border-[#FAF1EE]/15 px-5 pb-5 pt-3">
           <div className="scrollbar-none mb-3 flex gap-2 overflow-x-auto">
             {SUGGESTIONS.map((s) => (
-              <button key={s} onClick={() => send(s)} className="shrink-0 border border-[#F3EDE4]/15 px-3 py-1.5 text-[11px] text-[#F3EDE4]/75 transition hover:border-[#C98A72] hover:text-[#F3EDE4]">
+              <button key={s} onClick={() => send(s)} className="shrink-0 border border-[#FAF1EE]/15 px-3 py-1.5 text-[11px] text-[#FAF1EE]/75 transition hover:border-[#E8A9B0] hover:text-[#FAF1EE]">
                 {s}
               </button>
             ))}
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center border border-[#F3EDE4]/20 bg-[#271F22] focus-within:border-[#C98A72]">
-            <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about rituals, prices, bookings…" className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[14px] text-[#F3EDE4] placeholder:text-[#F3EDE4]/40 focus:outline-none" />
-            <button type="submit" aria-label="Send" disabled={loading} className="mr-1.5 flex h-9 w-9 items-center justify-center bg-[#9C5B46] text-white transition hover:bg-[#b56a52] disabled:opacity-50">
+          <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center border border-[#FAF1EE]/20 bg-[#4A3140] focus-within:border-[#E8A9B0]">
+            <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about rituals, prices, bookings…" className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[14px] text-[#FAF1EE] placeholder:text-[#FAF1EE]/40 focus:outline-none" />
+            <button type="submit" aria-label="Send" disabled={loading} className="mr-1.5 flex h-9 w-9 items-center justify-center bg-[#A4505F] text-white transition hover:bg-[#B5626F] disabled:opacity-50">
               <ArrowUp className="h-4 w-4" />
             </button>
           </form>

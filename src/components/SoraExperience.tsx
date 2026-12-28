@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Sparkles, X, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, X, MessageCircle } from "lucide-react";
 import {
   ADD_ONS, BRAND, CATEGORIES, GIFT_VOUCHERS, MEMBERSHIP_TIERS, PAYMENT_OPTIONS, RITUAL_WORLDS, THERAPISTS, TIME_SLOTS, TREATMENTS,
   formatKsh, ritualForTreatment, type Category, type PaymentOption, type RitualWorld,
@@ -13,14 +12,12 @@ import type { ConciergeAction } from "@/app/api/concierge/route";
 import EditorialReveal from "@/components/EditorialReveal";
 import AiConcierge from "@/components/AiConcierge";
 
-const SanctuarySculpture3D = dynamic(() => import("@/components/SanctuarySculpture3D"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center">
-      <div className="h-32 w-32 rounded-full border border-[#F3EDE4]/15 animate-breathe" />
-    </div>
-  ),
-});
+const RITUAL_PHOTOS: Record<RitualWorld, { src: string; alt: string }> = {
+  "Deep Tissue & Basalt Stone": { src: "/images/treat-stone.webp", alt: "A guest relaxing during a hot stone massage" },
+  "Botanical Facial & Glow": { src: "/images/treat-facial.webp", alt: "A guest enjoying a facial treatment" },
+  "Hair Atelier & Scalp Ritual": { src: "/images/treat-hair.webp", alt: "A client having her hair styled in the salon" },
+  "Half-Day Sanctuary Escape": { src: "/images/treat-escape.webp", alt: "A guest in a robe after a spa treatment" },
+};
 
 interface BookingForm {
   treatmentId: string;
@@ -49,11 +46,10 @@ interface Confirmation {
 }
 
 const NAV = [
-  { href: "#rituals", label: "Rituals" },
-  { href: "#menu", label: "Menu" },
-  { href: "#sanctuary", label: "Sanctuary" },
+  { href: "#rituals", label: "Treatments" },
+  { href: "#menu", label: "Prices" },
   { href: "#memberships", label: "Memberships" },
-  { href: "#visit", label: "Visit" },
+  { href: "#visit", label: "Visit us" },
 ];
 
 function tomorrow(): string {
@@ -156,10 +152,10 @@ export default function SoraExperience() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not reserve your ritual.");
+      if (!res.ok) throw new Error(data.error || "Could not book your appointment.");
       setConfirmation({ ...data.appointment, whatsappUrl: data.whatsappUrl, depositKsh: data.depositKsh });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not reserve your ritual.");
+      setError(err instanceof Error ? err.message : "Could not book your appointment.");
     } finally {
       setSubmitting(false);
     }
@@ -200,177 +196,132 @@ export default function SoraExperience() {
   const minDate = tomorrow();
   const world = RITUAL_WORLDS.find((w) => w.name === ritual)!;
 
-  const fieldCls = "w-full appearance-none border-0 border-b border-[#1C1618]/25 bg-transparent px-0 py-2.5 text-[14px] text-[#1C1618] placeholder:text-[#1C1618]/35 focus:border-[#9C5B46] focus:outline-none";
-  const labelCls = "block font-mono text-[10px] uppercase tracking-[0.22em] text-[#1C1618]/55";
+  const fieldCls = "w-full appearance-none border-0 border-b border-[#3A2430]/25 bg-transparent px-0 py-2.5 text-[14px] text-[#3A2430] placeholder:text-[#3A2430]/35 focus:border-[#A4505F] focus:outline-none";
+  const labelCls = "block font-mono text-[13px] text-[#3A2430]/55 font-medium";
 
   return (
-    <div className="relative bg-[#F3EDE4]">
+    <div className="relative bg-[#FAF1EE]">
       {/* ───────── Header ───────── */}
-      <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "border-b border-[#F3EDE4]/10 bg-[#1C1618]/92 backdrop-blur-md" : "bg-gradient-to-b from-[#1C1618]/70 to-transparent"}`}>
+      <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${scrolled || mobileNav ? "border-[#3A2430]/10 bg-[#FAF1EE]" : "border-transparent bg-[#FAF1EE]"}`}>
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:h-[72px] md:px-10">
-          <a href="#top" className="flex items-baseline gap-2 text-[#F3EDE4]">
-            <span className="font-serif text-[26px] italic leading-none tracking-tight md:text-[30px]">Sora</span>
-            <span className="hidden font-mono text-[9px] uppercase tracking-[0.32em] text-[#F3EDE4]/70 sm:inline">Sanctuary · Nairobi</span>
+          <a href="#top" className="flex items-baseline gap-2 text-[#3A2430]">
+            <span className="font-serif text-[26px] leading-none tracking-tight md:text-[28px]">Sora</span>
+            <span className="hidden text-[13px] text-[#3A2430]/65 sm:inline">Sanctuary</span>
           </a>
-          <nav className="hidden items-center gap-7 lg:flex">
+          <nav className="hidden items-center gap-8 lg:flex">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="group relative font-mono text-[11px] uppercase tracking-[0.22em] text-[#F3EDE4]/80 transition hover:text-[#F3EDE4]">
+              <a key={n.href} href={n.href} className="group relative text-[14px] text-[#3A2430]/75 transition hover:text-[#3A2430]">
                 {n.label}
-                <span className="absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 bg-[#C98A72] transition-transform duration-500 group-hover:scale-x-100" />
+                <span className="absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 bg-[#A4505F] transition-transform duration-500 group-hover:scale-x-100" />
               </a>
             ))}
           </nav>
           <div className="flex items-center gap-2 md:gap-3">
-            <button onClick={() => setConciergeOpen(true)} className="flex items-center gap-2 border border-[#F3EDE4]/30 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#F3EDE4] transition hover:border-[#C98A72] hover:bg-[#F3EDE4]/5 md:px-4">
-              <Sparkles className="h-3.5 w-3.5 text-[#C98A72]" />
-              <span className="hidden sm:inline">AI Concierge</span>
-              <span className="sm:hidden">AI</span>
-            </button>
-            <a href="#book" className="hidden bg-[#9C5B46] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#F9F3EC] transition hover:bg-[#b56a52] md:inline-block">Reserve</a>
-            <button onClick={() => setMobileNav((v) => !v)} aria-label="Menu" className="flex h-9 w-9 items-center justify-center border border-[#F3EDE4]/30 text-[#F3EDE4] lg:hidden">
+            <a href="#book" className="hidden rounded-full bg-[#A4505F] px-5 py-2.5 text-[14px] font-medium text-[#FFF8F5] transition hover:bg-[#B5626F] sm:inline-block">Book now</a>
+            <button onClick={() => setMobileNav((v) => !v)} aria-label="Menu" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#3A2430]/20 text-[#3A2430] lg:hidden">
               {mobileNav ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
         {mobileNav && (
-          <div className="border-t border-[#F3EDE4]/10 bg-[#1C1618] px-5 py-4 lg:hidden">
-            <div className="flex flex-col divide-y divide-[#F3EDE4]/10">
-              {[...NAV, { href: "#book", label: "Reserve a ritual" }].map((n) => (
-                <a key={n.href} href={n.href} onClick={() => setMobileNav(false)} className="flex items-center justify-between py-3 font-serif text-2xl text-[#F3EDE4]">
-                  {n.label} <ArrowUpRight className="h-4 w-4 text-[#C98A72]" />
+          <div className="border-t border-[#3A2430]/10 bg-[#FAF1EE] px-5 py-4 lg:hidden">
+            <div className="flex flex-col divide-y divide-[#3A2430]/10">
+              {[...NAV, { href: "#book", label: "Book an appointment" }].map((n) => (
+                <a key={n.href} href={n.href} onClick={() => setMobileNav(false)} className="flex items-center justify-between py-3 font-serif text-2xl text-[#3A2430]">
+                  {n.label}
                 </a>
               ))}
+              <button onClick={() => { setMobileNav(false); setConciergeOpen(true); }} className="py-3 text-left font-serif text-2xl text-[#3A2430]">Ask a question</button>
             </div>
           </div>
         )}
       </header>
 
-      {/* ───────── Hero ───────── */}
-      <section id="top" className="grain relative flex min-h-[100svh] flex-col overflow-hidden bg-[#1C1618] text-[#F3EDE4]">
-        <div className="absolute inset-0">
-          <Image src="/images/hero-sanctuary.webp" alt="Limewash arches and a dark stone soaking basin inside Sora Sanctuary" fill priority sizes="100vw" className="animate-kenburns object-cover object-[62%_50%]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1C1618]/88 via-[#1C1618]/55 to-[#1C1618]/15" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1618]/90 via-transparent to-[#1C1618]/40" />
-        </div>
-
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-5 pb-6 pt-24 md:justify-center md:px-10 md:pb-8 md:pt-24 [@media(min-width:900px)_and_(max-height:640px)]:pb-5">
-          <div className="grid items-end gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <div className="animate-fade-up flex items-center gap-3">
-                <span className="h-px w-10 bg-[#C98A72] animate-line" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.32em] text-[#F3EDE4]/80">Holistic Spa · Hair Atelier · Gigiri</span>
-              </div>
-              <h1 className="animate-fade-up-1 mt-4 font-serif text-[52px] leading-[0.9] tracking-[-0.02em] sm:text-[72px] md:mt-5 md:text-[92px] lg:text-[108px] [@media(min-width:900px)_and_(max-height:640px)]:!text-[60px]">
-                Stillness,
-                <br />
-                <span className="italic text-[#E9CDBB]">sculpted</span> in stone
-                <br className="hidden sm:block" /> <span className="sm:hidden"> </span>&amp; steam.
-              </h1>
-              <p className="animate-fade-up-2 mt-5 max-w-xl [@media(min-width:900px)_and_(max-height:640px)]:mt-3 text-[14px] leading-relaxed text-[#F3EDE4]/80 md:text-[16px]">
-                A candlelit sanctuary of warm limewash, basalt and botanical oils — where unhurried rituals restore the body, the skin and the quiet in between.
-              </p>
-              <div className="animate-fade-up-3 mt-6 flex flex-wrap items-center gap-3 [@media(min-width:900px)_and_(max-height:640px)]:mt-4">
-                <a href="#book" className="group inline-flex items-center gap-3 bg-[#F3EDE4] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#1C1618] transition hover:bg-[#E9CDBB]">
-                  Reserve a ritual <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-                </a>
-                <a href="#menu" className="inline-flex items-center gap-3 border border-[#F3EDE4]/40 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#F3EDE4] transition hover:border-[#F3EDE4]">
-                  Explore the menu
-                </a>
-              </div>
-            </div>
-            <div className="animate-fade-up-3 hidden lg:col-span-4 lg:flex lg:justify-end">
-              <div className="w-[260px] border border-[#F3EDE4]/20 bg-[#1C1618]/35 p-5 backdrop-blur-sm">
-                <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#C98A72]">Signature ritual · 01</p>
-                <p className="mt-3 font-serif text-[28px] leading-[1.05]">Deep Tissue &amp; Basalt Stone</p>
-                <div className="mt-4 flex items-center justify-between border-t border-[#F3EDE4]/15 pt-3 font-mono text-[11px] text-[#F3EDE4]/80">
-                  <span>90 min</span><span>{formatKsh(12500)}</span>
-                </div>
-              </div>
+      <section id="top" className="relative flex flex-col bg-[#FAF1EE] pt-16 text-[#3A2430] md:pt-[72px] lg:h-[100svh] lg:min-h-[540px]">
+        <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-12">
+          <div className="order-2 flex flex-col justify-center px-5 py-8 md:px-10 lg:order-1 lg:col-span-6 lg:py-4">
+            <h1 className="animate-fade-up font-serif text-[44px] leading-[1.02] tracking-[-0.03em] sm:text-[56px] lg:text-[clamp(2.6rem,min(5vw,10svh),5rem)]">
+              Time to slow down and be looked after.
+            </h1>
+            <p className="animate-fade-up-1 mt-4 max-w-md text-[15px] leading-relaxed text-[#3A2430]/75 md:text-[16px]">
+              A spa and hair salon in Gigiri, offering massage, facials and hair care in a calm, quiet setting.
+            </p>
+            <div className="animate-fade-up-2 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href="#book" className="group inline-flex items-center gap-3 rounded-full bg-[#A4505F] px-6 py-3.5 text-[14px] font-medium text-[#FFF8F5] transition hover:bg-[#B5626F]">
+                Book an appointment <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </a>
+              <a href="#menu" className="inline-flex items-center py-2 text-[14px] font-medium text-[#3A2430] underline decoration-[#3A2430]/30 underline-offset-[6px] transition hover:decoration-[#3A2430]">
+                See treatments and prices
+              </a>
             </div>
           </div>
+          <div className="relative order-1 h-[36svh] min-h-[260px] overflow-hidden lg:order-2 lg:col-span-6 lg:h-auto lg:min-h-0">
+            <Image src="/images/hero-sanctuary.webp" alt="Limewash arches and a dark stone soaking basin inside Sora Sanctuary" fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="animate-kenburns object-cover object-[62%_50%]" />
+          </div>
+        </div>
 
+        <div className="bg-[#3A2430] text-[#FAF1EE]">
           {/* Quick Ritual Booking Bar */}
-          <div className="animate-fade-up-3 mt-7 border border-[#F3EDE4]/20 bg-[#1C1618]/70 backdrop-blur-md md:mt-10 [@media(min-width:900px)_and_(max-height:640px)]:mt-5">
-            <div className="grid grid-cols-2 divide-[#F3EDE4]/15 md:grid-cols-[1.4fr_1.2fr_1fr_auto] md:divide-x">
-              <label className="relative col-span-2 border-b border-[#F3EDE4]/15 px-4 py-2.5 md:col-span-1 md:border-b-0 md:py-3">
-                <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#C98A72]">Ritual</span>
-                <select value={quick.treatmentId} onChange={(e) => setQuick((q) => ({ ...q, treatmentId: e.target.value }))} className="mt-0.5 w-full appearance-none bg-transparent pr-6 text-[13px] text-[#F3EDE4] focus:outline-none [&>option]:text-[#1C1618]">
+          <div className="animate-fade-up-3 mx-auto max-w-[1440px] md:px-6">
+            <div className="grid grid-cols-2 divide-[#FAF1EE]/15 md:grid-cols-[1.4fr_1.2fr_1fr_auto] md:divide-x">
+              <label className="relative col-span-2 border-b border-[#FAF1EE]/15 px-4 py-2.5 md:col-span-1 md:border-b-0 md:py-3">
+                <span className="block font-mono text-[13px] text-[#E8A9B0] font-medium">Treatment</span>
+                <select value={quick.treatmentId} onChange={(e) => setQuick((q) => ({ ...q, treatmentId: e.target.value }))} className="mt-0.5 w-full appearance-none bg-transparent pr-6 text-[13px] text-[#FAF1EE] focus:outline-none [&>option]:text-[#3A2430]">
                   {TREATMENTS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#F3EDE4]/60" />
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#FAF1EE]/60" />
               </label>
-              <label className="relative border-r border-[#F3EDE4]/15 px-4 py-2.5 md:border-r-0 md:py-3">
-                <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#C98A72]">Therapist</span>
-                <select value={quick.therapist} onChange={(e) => setQuick((q) => ({ ...q, therapist: e.target.value }))} className="mt-0.5 w-full appearance-none bg-transparent pr-6 text-[13px] text-[#F3EDE4] focus:outline-none [&>option]:text-[#1C1618]">
+              <label className="relative border-r border-[#FAF1EE]/15 px-4 py-2.5 md:border-r-0 md:py-3">
+                <span className="block font-mono text-[13px] text-[#E8A9B0] font-medium">Therapist</span>
+                <select value={quick.therapist} onChange={(e) => setQuick((q) => ({ ...q, therapist: e.target.value }))} className="mt-0.5 w-full appearance-none bg-transparent pr-6 text-[13px] text-[#FAF1EE] focus:outline-none [&>option]:text-[#3A2430]">
                   {THERAPISTS.map((t) => <option key={t.id} value={t.id}>{t.id === "any" ? "First available" : t.name}</option>)}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#F3EDE4]/60" />
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#FAF1EE]/60" />
               </label>
               <label className="px-4 py-2.5 md:py-3">
-                <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#C98A72]">Date</span>
-                <input type="date" min={minDate} value={quick.date} onChange={(e) => setQuick((q) => ({ ...q, date: e.target.value }))} className="mt-0.5 w-full bg-transparent text-[13px] text-[#F3EDE4] [color-scheme:dark] focus:outline-none" />
+                <span className="block font-mono text-[13px] text-[#E8A9B0] font-medium">Date</span>
+                <input type="date" min={minDate} value={quick.date} onChange={(e) => setQuick((q) => ({ ...q, date: e.target.value }))} className="mt-0.5 w-full bg-transparent text-[13px] text-[#FAF1EE] [color-scheme:dark] focus:outline-none" />
               </label>
-              <button onClick={applyQuick} className="col-span-2 flex items-center justify-center gap-2 bg-[#9C5B46] px-7 py-3.5 font-mono text-[11px] uppercase tracking-[0.22em] text-[#F9F3EC] transition hover:bg-[#b56a52] md:col-span-1">
-                Reserve spot <ArrowRight className="h-3.5 w-3.5" />
+              <button onClick={applyQuick} className="col-span-2 flex items-center justify-center gap-2 bg-[#A4505F] px-7 py-3.5 font-mono text-[13px] text-[#FFF8F5] transition hover:bg-[#B5626F] md:col-span-1 font-medium">
+                Check availability <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ───────── Marquee ───────── */}
-      <div className="overflow-hidden border-y border-[#F3EDE4]/10 bg-[#1C1618] py-4 text-[#F3EDE4]">
-        <div className="animate-marquee">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex shrink-0 items-center">
-              {["Basalt Stone Rituals", "Botanical Facials", "Scalp & Hair Atelier", "Garden Tea Pavilion", "Bridal Preparation", "Couples Suite", "Post-Flight Recovery"].map((w) => (
-                <span key={w} className="flex items-center gap-8 pr-8">
-                  <span className="font-serif text-[26px] italic leading-none text-[#F3EDE4]/85 md:text-[34px]">{w}</span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#9C5B46]" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* ───────── Philosophy / Rituals index ───────── */}
-      <section id="rituals" className="relative bg-[#F3EDE4] py-20 md:py-28">
+      <section id="rituals" className="relative bg-[#FAF1EE] py-20 md:py-28">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10">
           <EditorialReveal className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#9C5B46]">01 — Philosophy</p>
-              <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-[#1C1618]/70">
-                Sora means <em className="font-serif text-[17px]">sky</em> in Japanese. Our sanctuary is built around slowness: warm stone underfoot, limewash that breathes, and therapists who never watch the clock.
+              <p className="max-w-xs text-[14px] leading-relaxed text-[#3A2430]/70">
+                Sora means sky in Japanese. Our sanctuary is built around slowness: warm stone underfoot, limewash that breathes, and therapists who never watch the clock.
               </p>
             </div>
-            <h2 className="font-serif text-[44px] leading-[0.95] tracking-[-0.015em] md:col-span-8 md:text-[76px]">
-              Four ritual worlds, <span className="italic text-[#9C5B46]">one</span> unhurried sanctuary.
+            <h2 className="font-serif text-[36px] leading-[1.08] tracking-[-0.015em] md:col-span-8 md:text-[52px]">
+              Our signature treatments.
             </h2>
           </EditorialReveal>
 
-          <div className="mt-14 grid gap-px border border-[#1C1618]/15 bg-[#1C1618]/15 md:grid-cols-12">
-            <EditorialReveal className="relative min-h-[320px] bg-[#F3EDE4] md:col-span-5 md:min-h-[560px]">
+          <div className="mt-14 grid gap-px border border-[#3A2430]/15 bg-[#3A2430]/15 md:grid-cols-12">
+            <EditorialReveal className="relative min-h-[320px] bg-[#FAF1EE] md:col-span-5 md:min-h-[560px]">
               <Image src="/images/ritual-massage.webp" alt="Amber botanical oils, basalt stones and linen on travertine" fill sizes="(max-width: 768px) 100vw, 42vw" className="object-cover" />
-              <div className="absolute bottom-0 left-0 bg-[#F3EDE4] px-5 py-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#1C1618]/70">Marula · Baobab · Rosemary</p>
-              </div>
             </EditorialReveal>
-            <div className="bg-[#F3EDE4] md:col-span-7">
+            <div className="bg-[#FAF1EE] md:col-span-7">
               {RITUAL_WORLDS.map((w, i) => {
                 const t = TREATMENTS.find((x) => x.id === w.treatmentId)!;
                 return (
                   <EditorialReveal key={w.name} delay={i * 80}>
-                    <button onClick={() => { selectRitualWorld(w.name); scrollTo("sanctuary"); }} className="group grid w-full grid-cols-[auto_1fr_auto] items-start gap-5 border-b border-[#1C1618]/15 px-5 py-6 text-left transition-colors duration-500 hover:bg-[#E8DFD2] md:px-8 md:py-8">
-                      <span className="font-mono text-[12px] text-[#9C5B46]">0{i + 1}</span>
+                    <button onClick={() => { selectRitualWorld(w.name); scrollTo("sanctuary"); }} className="group grid w-full grid-cols-[1fr_auto] items-start gap-5 border-b border-[#3A2430]/15 px-5 py-6 text-left transition-colors duration-500 hover:bg-[#F1E1DC] md:px-8 md:py-8">
                       <span>
-                        <span className="block font-serif text-[30px] leading-[1] transition-transform duration-500 group-hover:translate-x-2 md:text-[42px]">{w.name}</span>
-                        <span className="mt-2 block max-w-lg text-[13px] leading-relaxed text-[#1C1618]/65">{w.note}</span>
+                        <span className="block font-serif text-[24px] leading-[1.15] transition-transform duration-500 group-hover:translate-x-1 md:text-[30px]">{w.name}</span>
+                        <span className="mt-2 block max-w-lg text-[13px] leading-relaxed text-[#3A2430]/65">{w.note}</span>
                       </span>
                       <span className="flex flex-col items-end gap-2">
-                        <span className="font-mono text-[11px] text-[#1C1618]/70">{t.durationMin} min</span>
+                        <span className="font-mono text-[11px] text-[#3A2430]/70">{t.durationMin} min</span>
                         <span className="font-mono text-[11px]">{formatKsh(t.priceKsh)}</span>
-                        <ArrowUpRight className="mt-2 h-4 w-4 text-[#9C5B46] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        <ArrowUpRight className="mt-2 h-4 w-4 text-[#A4505F] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                       </span>
                     </button>
                   </EditorialReveal>
@@ -382,19 +333,18 @@ export default function SoraExperience() {
       </section>
 
       {/* ───────── Treatment Menu ───────── */}
-      <section id="menu" className="candle-glow relative bg-[#1C1618] py-20 text-[#F3EDE4] md:py-28">
+      <section id="menu" className="candle-glow relative bg-[#3A2430] py-20 text-[#FAF1EE] md:py-28">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10">
           <EditorialReveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#C98A72]">02 — Treatment &amp; Salon Menu</p>
-              <h2 className="mt-4 font-serif text-[48px] leading-[0.92] md:text-[84px]">The ritual <span className="italic">ledger</span></h2>
+              <h2 className="font-serif text-[36px] leading-[1.08] md:text-[52px]">Treatments and prices</h2>
             </div>
-            <p className="max-w-sm text-[14px] leading-relaxed text-[#F3EDE4]/65">Transparent pricing in Kenyan Shillings. Every ritual includes herbal tea in the garden pavilion and use of the warm soaking basin.</p>
+            <p className="max-w-sm text-[14px] leading-relaxed text-[#FAF1EE]/65">Prices are in Kenyan Shillings. Every treatment includes herbal tea in the garden pavilion and use of the warm soaking basin.</p>
           </EditorialReveal>
 
-          <div className="scrollbar-none mt-10 flex gap-2 overflow-x-auto border-b border-[#F3EDE4]/15 pb-4">
+          <div className="scrollbar-none mt-10 flex gap-2 overflow-x-auto border-b border-[#FAF1EE]/15 pb-4">
             {(["All", ...CATEGORIES] as (Category | "All")[]).map((c) => (
-              <button key={c} onClick={() => setCategory(c)} className={`shrink-0 border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] transition ${category === c ? "border-[#9C5B46] bg-[#9C5B46] text-[#F9F3EC]" : "border-[#F3EDE4]/20 text-[#F3EDE4]/75 hover:border-[#F3EDE4]/60"}`}>
+              <button key={c} onClick={() => setCategory(c)} className={`shrink-0 border px-4 py-2 font-mono text-[13px] transition font-medium ${category === c ? "border-[#A4505F] bg-[#A4505F] text-[#FFF8F5]" : "border-[#FAF1EE]/20 text-[#FAF1EE]/75 hover:border-[#FAF1EE]/60"}`}>
                 {c}
               </button>
             ))}
@@ -402,39 +352,38 @@ export default function SoraExperience() {
 
           <div className="mt-2 grid md:grid-cols-2 md:gap-x-14">
             {filtered.map((t, i) => (
-              <EditorialReveal key={t.id} delay={(i % 2) * 60} className="group border-b border-[#F3EDE4]/12 py-5 md:py-6">
+              <EditorialReveal key={t.id} delay={(i % 2) * 60} className="group border-b border-[#FAF1EE]/12 py-5 md:py-6">
                 <div className="flex items-baseline gap-3">
                   <h3 className="font-serif text-[24px] leading-tight md:text-[28px]">
                     {t.name}
-                    {t.signature && <span className="ml-2 align-middle font-mono text-[9px] uppercase tracking-[0.2em] text-[#C98A72]">Signature</span>}
+                    {t.signature && <span className="ml-2 align-middle font-mono text-[13px] text-[#E8A9B0] font-medium">Signature</span>}
                   </h3>
-                  <span className="mx-1 hidden flex-1 border-b border-dotted border-[#F3EDE4]/30 sm:block" />
+                  <span className="mx-1 hidden flex-1 border-b border-dotted border-[#FAF1EE]/30 sm:block" />
                   <span className="ml-auto shrink-0 font-mono text-[13px] tabular-nums sm:ml-0">{formatKsh(t.priceKsh)}</span>
                 </div>
-                <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-[#F3EDE4]/60">{t.description}</p>
+                <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-[#FAF1EE]/60">{t.description}</p>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F3EDE4]/50">{t.category} · {t.durationMin} min</span>
-                  <button onClick={() => chooseTreatment(t.id)} className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#C98A72] transition hover:text-[#E9CDBB]">
-                    Select for booking <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" />
+                  <span className="font-mono text-[13px] text-[#FAF1EE]/50 font-medium">{t.category} · {t.durationMin} min</span>
+                  <button onClick={() => chooseTreatment(t.id)} className="flex items-center gap-1.5 font-mono text-[13px] text-[#E8A9B0] transition hover:text-[#F4D3D3] font-medium">
+                    Book <ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" />
                   </button>
                 </div>
               </EditorialReveal>
             ))}
           </div>
 
-          <EditorialReveal className="mt-14 grid gap-px border border-[#F3EDE4]/15 bg-[#F3EDE4]/15 md:grid-cols-4">
-            <div className="bg-[#1C1618] p-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#C98A72]">Enhancements</p>
-              <p className="mt-3 font-serif text-[28px] leading-tight">Add to any ritual</p>
+          <EditorialReveal className="mt-14 grid gap-px border border-[#FAF1EE]/15 bg-[#FAF1EE]/15 md:grid-cols-4">
+            <div className="bg-[#3A2430] p-6">
+              <p className="font-serif text-[24px] leading-tight">Add to any treatment</p>
             </div>
             {ADD_ONS.map((a) => (
-              <div key={a.id} className="bg-[#1C1618] p-6">
+              <div key={a.id} className="bg-[#3A2430] p-6">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="font-serif text-[22px]">{a.name}</p>
                   <p className="font-mono text-[12px]">+{formatKsh(a.priceKsh)}</p>
                 </div>
-                <p className="mt-2 text-[13px] text-[#F3EDE4]/60">{a.description}</p>
-                <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#F3EDE4]/45">+{a.durationMin} min</p>
+                <p className="mt-2 text-[13px] text-[#FAF1EE]/60">{a.description}</p>
+                <p className="mt-3 font-mono text-[13px] text-[#FAF1EE]/45 font-medium">+{a.durationMin} min</p>
               </div>
             ))}
           </EditorialReveal>
@@ -442,24 +391,23 @@ export default function SoraExperience() {
       </section>
 
       {/* ───────── Hair Atelier spread ───────── */}
-      <section className="relative bg-[#F3EDE4]">
+      <section className="relative bg-[#FAF1EE]">
         <div className="mx-auto grid max-w-[1440px] md:grid-cols-12">
           <EditorialReveal className="flex flex-col justify-center px-5 py-16 md:col-span-5 md:px-10 md:py-24">
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#4E6154]">03 — The Hair Atelier</p>
-            <h2 className="mt-4 font-serif text-[46px] leading-[0.94] md:text-[72px]">Hair care, treated as a <span className="italic text-[#9C5B46]">ritual.</span></h2>
-            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[#1C1618]/70">
+            <h2 className="font-serif text-[36px] leading-[1.08] md:text-[52px]">Hair care that starts at the scalp.</h2>
+            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[#3A2430]/70">
               Walnut-framed mirrors, aged brass and warm plaster light. Our creative director Faith M. pairs couture cutting with rosemary scalp steam and restorative massage — healthy hair begins at the root.
             </p>
-            <div className="mt-8 grid grid-cols-3 divide-x divide-[#1C1618]/15 border-y border-[#1C1618]/15">
-              {[["12", "years directing"], ["4", "senior stylists"], ["75", "min scalp ritual"]].map(([n, l]) => (
+            <div className="mt-8 grid grid-cols-3 divide-x divide-[#3A2430]/15 border-y border-[#3A2430]/15">
+              {[["12", "years directing"], ["4", "senior stylists"], ["75", "min scalp treatment"]].map(([n, l]) => (
                 <div key={l} className="px-3 py-4 first:pl-0">
                   <p className="font-serif text-[38px] leading-none">{n}</p>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-[#1C1618]/55">{l}</p>
+                  <p className="mt-1 font-mono text-[13px] text-[#3A2430]/55 font-medium">{l}</p>
                 </div>
               ))}
             </div>
-            <button onClick={() => { setCategory("Hair Atelier"); scrollTo("menu"); }} className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#1C1618] pb-1 font-mono text-[11px] uppercase tracking-[0.22em]">
-              View atelier menu <ArrowRight className="h-3.5 w-3.5" />
+            <button onClick={() => { setCategory("Hair Atelier"); scrollTo("menu"); }} className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#3A2430] pb-1 font-mono text-[13px] font-medium ">
+              See hair treatments <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </EditorialReveal>
           <EditorialReveal delay={120} className="relative min-h-[360px] md:col-span-7 md:min-h-[680px]">
@@ -469,74 +417,77 @@ export default function SoraExperience() {
       </section>
 
       {/* ───────── 3D Sanctuary + Booking ───────── */}
-      <section id="sanctuary" className="candle-glow relative overflow-hidden bg-[#1C1618] text-[#F3EDE4]">
+      <section id="sanctuary" className="candle-glow relative overflow-hidden bg-[#3A2430] text-[#FAF1EE]">
         <div className="mx-auto max-w-[1440px] px-5 pb-20 pt-20 md:px-10 md:pb-28 md:pt-28">
           <EditorialReveal className="grid gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#C98A72]">04 — Sanctuary Sculpture · Reserve</p>
-              <h2 className="mt-4 font-serif text-[46px] leading-[0.92] md:text-[80px]">Choose your ritual. <span className="italic text-[#E9CDBB]">Watch the water answer.</span></h2>
+              <h2 className="font-serif text-[36px] leading-[1.08] md:text-[52px]">Book your appointment.</h2>
             </div>
-            <p className="text-[14px] leading-relaxed text-[#F3EDE4]/65 md:col-span-4">
-              Our sculptural stone-and-water study shifts its light, ripple cadence and elevation with each ritual world — and stays in step with your booking.
+            <p className="text-[14px] leading-relaxed text-[#FAF1EE]/65 md:col-span-4">
+              Pick a treatment, choose your therapist and a time that suits you.
             </p>
           </EditorialReveal>
 
-          <div className="mt-12 grid gap-px border border-[#F3EDE4]/15 bg-[#F3EDE4]/15 lg:grid-cols-12">
-            {/* 3D stage */}
-            <div className="relative bg-[#171214] lg:col-span-7">
-              <div className="relative h-[380px] sm:h-[460px] lg:h-full lg:min-h-[720px]">
-                <SanctuarySculpture3D ritual={ritual} />
-                <div className="pointer-events-none absolute left-5 top-5">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-[#F3EDE4]/50">Ritual world</p>
-                  <p className="mt-1 font-serif text-[26px] italic leading-none md:text-[32px]">{ritual}</p>
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#C98A72]">{world.mood}</p>
+          <div className="mt-12 grid gap-px border border-[#FAF1EE]/15 bg-[#FAF1EE]/15 lg:grid-cols-12">
+            <div className="relative flex flex-col bg-[#321E29] lg:col-span-7">
+              <div className="relative min-h-[300px] flex-1 overflow-hidden sm:min-h-[400px] lg:min-h-[560px]">
+                {RITUAL_WORLDS.map((w) => (
+                  <Image
+                    key={w.name}
+                    src={RITUAL_PHOTOS[w.name].src}
+                    alt={ritual === w.name ? RITUAL_PHOTOS[w.name].alt : ""}
+                    aria-hidden={ritual !== w.name}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className={`object-cover transition-[opacity,transform] duration-700 ease-out ${ritual === w.name ? "scale-100 opacity-100" : "scale-[1.04] opacity-0"}`}
+                  />
+                ))}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#3A2430]/85 to-transparent p-5 pt-16 md:p-7 md:pt-20">
+                  <p className="font-serif text-[24px] leading-tight md:text-[30px]">{ritual}</p>
+                  <p className="mt-1 max-w-lg text-[14px] text-[#FAF1EE]/85">{world.note}</p>
                 </div>
-                <p className="pointer-events-none absolute right-5 top-5 hidden font-mono text-[9px] uppercase tracking-[0.24em] text-[#F3EDE4]/40 sm:block">Drag to orbit</p>
-                <div className="absolute inset-x-3 bottom-3 grid grid-cols-2 gap-px bg-[#F3EDE4]/15 sm:grid-cols-4">
-                  {RITUAL_WORLDS.map((w, i) => (
-                    <button key={w.name} onClick={() => selectRitualWorld(w.name)} className={`px-3 py-2.5 text-left transition ${ritual === w.name ? "bg-[#9C5B46] text-[#F9F3EC]" : "bg-[#1C1618]/85 text-[#F3EDE4]/75 backdrop-blur hover:bg-[#271F22]"}`}>
-                      <span className="block font-mono text-[9px] tracking-[0.2em] opacity-70">0{i + 1}</span>
-                      <span className="mt-0.5 block text-[11px] leading-tight">{w.name}</span>
-                    </button>
-                  ))}
-                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-px bg-[#FAF1EE]/15 sm:grid-cols-4">
+                {RITUAL_WORLDS.map((w) => (
+                  <button key={w.name} onClick={() => selectRitualWorld(w.name)} aria-pressed={ritual === w.name} className={`px-3 py-3 text-left text-[12.5px] leading-snug transition ${ritual === w.name ? "bg-[#A4505F] text-[#FFF8F5]" : "bg-[#3A2430] text-[#FAF1EE]/80 hover:bg-[#4A3140]"}`}>
+                    {w.name}
+                  </button>
+                ))}
               </div>
             </div>
 
             {/* Booking desk */}
-            <div id="book" className="scroll-mt-20 bg-[#F3EDE4] text-[#1C1618] lg:col-span-5">
+            <div id="book" className="scroll-mt-20 bg-[#FAF1EE] text-[#3A2430] lg:col-span-5">
               <div className="p-5 sm:p-7">
-                <div className="flex items-baseline justify-between border-b border-[#1C1618]/15 pb-4">
+                <div className="flex items-baseline justify-between border-b border-[#3A2430]/15 pb-4">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#9C5B46]">Booking desk</p>
-                    <h3 className="mt-1 font-serif text-[32px] leading-none">Reserve your ritual</h3>
+                    <h3 className="font-serif text-[26px] leading-tight">Your booking</h3>
                   </div>
-                  <span className="font-mono text-[10px] text-[#1C1618]/50">SSR-····</span>
                 </div>
 
                 {confirmation ? (
                   <div className="animate-fade-up py-6">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#4E6154] text-[#F3EDE4]"><Check className="h-5 w-5" /></span>
-                    <h4 className="mt-4 font-serif text-[34px] leading-none">Your ritual is reserved.</h4>
-                    <p className="mt-2 text-[14px] text-[#1C1618]/70">Our reception will confirm on WhatsApp shortly.</p>
-                    <dl className="mt-6 divide-y divide-[#1C1618]/12 border-y border-[#1C1618]/15 font-mono text-[12px]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#6E4A5E] text-[#FAF1EE]"><Check className="h-5 w-5" /></span>
+                    <h4 className="mt-4 font-serif text-[34px] leading-none">You&apos;re booked in.</h4>
+                    <p className="mt-2 text-[14px] text-[#3A2430]/70">Our reception will confirm on WhatsApp shortly.</p>
+                    <dl className="mt-6 divide-y divide-[#3A2430]/12 border-y border-[#3A2430]/15 font-mono text-[12px]">
                       {[
                         ["Booking code", confirmation.ref_code],
-                        ["Ritual", confirmation.treatment_name],
+                        ["Treatment", confirmation.treatment_name],
                         ["Date · time", `${confirmation.appointment_date} · ${confirmation.time_slot}`],
                         ["Therapist", confirmation.therapist ?? "First available"],
                         ["Duration", `${confirmation.duration_min} min`],
                         ["Total", formatKsh(confirmation.total_ksh)],
                         ["Payment", confirmation.payment_option + (confirmation.depositKsh ? ` · deposit ${formatKsh(confirmation.depositKsh)}` : "")],
                       ].map(([k, v]) => (
-                        <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-[#1C1618]/55">{k}</dt><dd className="text-right">{v}</dd></div>
+                        <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-[#3A2430]/55">{k}</dt><dd className="text-right">{v}</dd></div>
                       ))}
                     </dl>
                     <div className="mt-6 flex flex-wrap gap-3">
-                      <a href={confirmation.whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#4E6154] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#F3EDE4]">
+                      <a href={confirmation.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-full inline-flex items-center gap-2 bg-[#6E4A5E] px-5 py-3 font-mono text-[13px] text-[#FAF1EE] font-medium">
                         <MessageCircle className="h-3.5 w-3.5" /> Confirm on WhatsApp
                       </a>
-                      <button onClick={() => setConfirmation(null)} className="border border-[#1C1618]/25 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em]">Book another</button>
+                      <button onClick={() => setConfirmation(null)} className="border border-[#3A2430]/25 px-5 py-3 font-mono text-[13px] font-medium ">Book another</button>
                     </div>
                   </div>
                 ) : (
@@ -553,12 +504,12 @@ export default function SoraExperience() {
                     </div>
 
                     <div>
-                      <span className={labelCls}>Enhancements</span>
+                      <span className={labelCls}>Extras</span>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {ADD_ONS.map((a) => {
                           const on = form.addOns.includes(a.id);
                           return (
-                            <button type="button" key={a.id} onClick={() => setForm((f) => ({ ...f, addOns: on ? f.addOns.filter((x) => x !== a.id) : [...f.addOns, a.id] }))} className={`border px-3 py-1.5 text-[12px] transition ${on ? "border-[#9C5B46] bg-[#9C5B46] text-[#F9F3EC]" : "border-[#1C1618]/20 hover:border-[#9C5B46]"}`}>
+                            <button type="button" key={a.id} onClick={() => setForm((f) => ({ ...f, addOns: on ? f.addOns.filter((x) => x !== a.id) : [...f.addOns, a.id] }))} className={`border px-3 py-1.5 text-[12px] transition ${on ? "border-[#A4505F] bg-[#A4505F] text-[#FFF8F5]" : "border-[#3A2430]/20 hover:border-[#A4505F]"}`}>
                               {on ? "✓ " : "+ "}{a.name} <span className="font-mono text-[10px] opacity-75">{formatKsh(a.priceKsh)}</span>
                             </button>
                           );
@@ -580,10 +531,10 @@ export default function SoraExperience() {
                     </div>
 
                     <div>
-                      <span className={labelCls}>Nairobi time (EAT)</span>
+                      <span className={labelCls}>Time</span>
                       <div className="mt-2 grid grid-cols-4 gap-1.5">
                         {TIME_SLOTS.map((s) => (
-                          <button type="button" key={s} onClick={() => setForm((f) => ({ ...f, slot: s }))} className={`border py-2 font-mono text-[12px] transition ${form.slot === s ? "border-[#1C1618] bg-[#1C1618] text-[#F3EDE4]" : "border-[#1C1618]/20 hover:border-[#1C1618]/60"}`}>{s}</button>
+                          <button type="button" key={s} onClick={() => setForm((f) => ({ ...f, slot: s }))} className={`border py-2 font-mono text-[12px] transition ${form.slot === s ? "border-[#3A2430] bg-[#3A2430] text-[#FAF1EE]" : "border-[#3A2430]/20 hover:border-[#3A2430]/60"}`}>{s}</button>
                         ))}
                       </div>
                     </div>
@@ -592,7 +543,7 @@ export default function SoraExperience() {
                       <span className={labelCls}>Payment</span>
                       <div className="mt-2 grid grid-cols-2 gap-1.5">
                         {PAYMENT_OPTIONS.map((p) => (
-                          <button type="button" key={p} onClick={() => setForm((f) => ({ ...f, payment: p }))} className={`border px-3 py-2 text-[12px] transition ${form.payment === p ? "border-[#4E6154] bg-[#4E6154] text-[#F3EDE4]" : "border-[#1C1618]/20 hover:border-[#4E6154]"}`}>{p}</button>
+                          <button type="button" key={p} onClick={() => setForm((f) => ({ ...f, payment: p }))} className={`border px-3 py-2 text-[12px] transition ${form.payment === p ? "border-[#6E4A5E] bg-[#6E4A5E] text-[#FAF1EE]" : "border-[#3A2430]/20 hover:border-[#6E4A5E]"}`}>{p}</button>
                         ))}
                       </div>
                     </div>
@@ -606,18 +557,18 @@ export default function SoraExperience() {
                       <div><label className={labelCls} htmlFor="bk-notes">Notes (optional)</label><input id="bk-notes" value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} placeholder="Allergies, pressure…" className={fieldCls} /></div>
                     </div>
 
-                    <div className="flex items-end justify-between border-t border-[#1C1618]/15 pt-4">
+                    <div className="flex items-end justify-between border-t border-[#3A2430]/15 pt-4">
                       <div>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#1C1618]/55">Total · {duration} min</p>
+                        <p className="font-mono text-[13px] text-[#3A2430]/55 font-medium">Total · {duration} min</p>
                         <p className="mt-1 font-serif text-[34px] leading-none">{formatKsh(total)}</p>
-                        {form.payment.startsWith("M-Pesa") && <p className="mt-1 font-mono text-[10px] text-[#4E6154]">30% deposit {formatKsh(total * 0.3)}</p>}
+                        {form.payment.startsWith("M-Pesa") && <p className="mt-1 font-mono text-[10px] text-[#6E4A5E]">30% deposit {formatKsh(total * 0.3)}</p>}
                       </div>
-                      <p className="hidden text-right font-mono text-[10px] text-[#1C1618]/50 sm:block">{therapistName}</p>
+                      <p className="hidden text-right font-mono text-[10px] text-[#3A2430]/50 sm:block">{therapistName}</p>
                     </div>
 
-                    {error && <p role="alert" className="border border-[#9C5B46]/40 bg-[#9C5B46]/10 px-3 py-2 text-[13px] text-[#9C5B46]">{error}</p>}
+                    {error && <p role="alert" className="border border-[#A4505F]/40 bg-[#A4505F]/10 px-3 py-2 text-[13px] text-[#A4505F]">{error}</p>}
 
-                    <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-3 bg-[#9C5B46] py-4 font-mono text-[11px] uppercase tracking-[0.24em] text-[#F9F3EC] transition hover:bg-[#b56a52] disabled:opacity-60">
+                    <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-3 bg-[#A4505F] py-4 font-mono text-[13px] text-[#FFF8F5] transition hover:bg-[#B5626F] disabled:opacity-60 font-medium">
                       {submitting ? "Reserving…" : "Confirm reservation"} <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </form>
@@ -629,78 +580,73 @@ export default function SoraExperience() {
       </section>
 
       {/* ───────── Tea garden full-bleed ───────── */}
-      <section className="grain relative flex min-h-[70svh] items-end overflow-hidden bg-[#1C1618] text-[#F3EDE4] md:min-h-[86svh]">
+      <section className="grain relative flex min-h-[70svh] items-end overflow-hidden bg-[#3A2430] text-[#FAF1EE] md:min-h-[86svh]">
         <Image src="/images/tea-garden.webp" alt="Shaded garden tea pavilion with linen daybeds in Gigiri" fill sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1C1618]/85 via-[#1C1618]/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#3A2430]/85 via-[#3A2430]/25 to-transparent" />
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-14 md:px-10 md:pb-20">
           <EditorialReveal className="grid gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#E9CDBB]">05 — The Garden Pavilion</p>
-              <h2 className="mt-4 font-serif text-[46px] leading-[0.92] md:text-[84px]">Linger over <span className="italic">hibiscus</span><br className="hidden md:block" /> &amp; lemongrass tea.</h2>
+              <h2 className="font-serif text-[36px] leading-[1.08] md:text-[52px]">Stay for hibiscus and lemongrass tea.</h2>
             </div>
-            <p className="max-w-md text-[14px] leading-relaxed text-[#F3EDE4]/80 md:col-span-5">
-              After every ritual, the shaded pavilion in our Gigiri garden is yours — linen daybeds, stoneware tea and the sound of leaves. Stay as long as you like.
+            <p className="max-w-md text-[14px] leading-relaxed text-[#FAF1EE]/80 md:col-span-5">
+              After every treatment, the shaded pavilion in our Gigiri garden is yours — linen daybeds, stoneware tea and the sound of leaves. Stay as long as you like.
             </p>
           </EditorialReveal>
         </div>
       </section>
 
       {/* ───────── Memberships ───────── */}
-      <section id="memberships" className="bg-[#F3EDE4] py-20 md:py-28">
+      <section id="memberships" className="bg-[#FAF1EE] py-20 md:py-28">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10">
           <EditorialReveal className="grid gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#9C5B46]">06 — Memberships &amp; Gifting</p>
-              <h2 className="mt-4 font-serif text-[46px] leading-[0.92] md:text-[80px]">A standing invitation <span className="italic text-[#9C5B46]">to return.</span></h2>
+              <h2 className="font-serif text-[36px] leading-[1.08] md:text-[52px]">Memberships and gifts.</h2>
             </div>
-            <button onClick={() => startMembership(GIFT_VOUCHERS[0].name, true)} className="inline-flex w-fit items-center gap-3 border border-[#1C1618] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition hover:bg-[#1C1618] hover:text-[#F3EDE4] md:col-span-4 md:justify-self-end">
+            <button onClick={() => startMembership(GIFT_VOUCHERS[0].name, true)} className="rounded-full inline-flex w-fit items-center gap-3 border border-[#3A2430] px-5 py-3 font-mono text-[13px] transition hover:bg-[#3A2430] hover:text-[#FAF1EE] md:col-span-4 md:justify-self-end font-medium">
               Send a digital gift voucher <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </EditorialReveal>
 
-          <div className="mt-12 grid gap-px border border-[#1C1618]/15 bg-[#1C1618]/15 md:grid-cols-3">
+          <div className="mt-12 grid gap-px border border-[#3A2430]/15 bg-[#3A2430]/15 md:grid-cols-3">
             {MEMBERSHIP_TIERS.map((tier, i) => (
-              <EditorialReveal key={tier.id} delay={i * 90} className={`flex flex-col p-7 md:p-9 ${tier.featured ? "bg-[#1C1618] text-[#F3EDE4]" : "bg-[#F3EDE4]"}`}>
-                <div className="flex items-center justify-between">
-                  <span className={`font-mono text-[11px] ${tier.featured ? "text-[#C98A72]" : "text-[#9C5B46]"}`}>0{i + 1}</span>
-                  {tier.featured && <span className="border border-[#C98A72]/60 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.2em] text-[#C98A72]">Most loved</span>}
-                </div>
-                <h3 className="mt-6 font-serif text-[38px] leading-none">{tier.name}</h3>
+              <EditorialReveal key={tier.id} delay={i * 90} className={`flex flex-col p-7 md:p-9 ${tier.featured ? "bg-[#3A2430] text-[#FAF1EE]" : "bg-[#FAF1EE]"}`}>
+                <h3 className="font-serif text-[30px] leading-tight">{tier.name}</h3>
+                {tier.featured && <p className="mt-1 text-[13px] text-[#E8A9B0]">Most popular</p>}
                 <p className="mt-4 font-mono text-[14px]">{formatKsh(tier.monthlyKsh)} <span className="opacity-60">/ month</span></p>
-                <ul className={`mt-6 flex-1 space-y-3 border-t pt-6 text-[14px] ${tier.featured ? "border-[#F3EDE4]/15 text-[#F3EDE4]/80" : "border-[#1C1618]/15 text-[#1C1618]/75"}`}>
+                <ul className={`mt-6 flex-1 space-y-3 border-t pt-6 text-[14px] ${tier.featured ? "border-[#FAF1EE]/15 text-[#FAF1EE]/80" : "border-[#3A2430]/15 text-[#3A2430]/75"}`}>
                   {tier.includes.map((inc) => (
-                    <li key={inc} className="flex gap-3"><span className={`mt-2 h-1 w-1 shrink-0 rounded-full ${tier.featured ? "bg-[#C98A72]" : "bg-[#9C5B46]"}`} />{inc}</li>
+                    <li key={inc} className="flex gap-3"><span className={`mt-2 h-1 w-1 shrink-0 rounded-full ${tier.featured ? "bg-[#E8A9B0]" : "bg-[#A4505F]"}`} />{inc}</li>
                   ))}
                 </ul>
-                <button onClick={() => startMembership(tier.name)} className={`mt-8 flex items-center justify-between border px-4 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition ${tier.featured ? "border-[#F3EDE4]/40 hover:bg-[#F3EDE4] hover:text-[#1C1618]" : "border-[#1C1618]/30 hover:bg-[#1C1618] hover:text-[#F3EDE4]"}`}>
+                <button onClick={() => startMembership(tier.name)} className={`mt-8 flex items-center justify-between border px-4 py-3 font-mono text-[13px] transition font-medium ${tier.featured ? "border-[#FAF1EE]/40 hover:bg-[#FAF1EE] hover:text-[#3A2430]" : "border-[#3A2430]/30 hover:bg-[#3A2430] hover:text-[#FAF1EE]"}`}>
                   Join {tier.name} <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </EditorialReveal>
             ))}
           </div>
 
-          <EditorialReveal className="mt-10 grid border border-[#1C1618]/15 md:grid-cols-12">
-            <div className="bg-[#4E6154] p-7 text-[#F3EDE4] md:col-span-4 md:p-9">
-              <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#F3EDE4]/70">Digital gift vouchers</p>
+          <EditorialReveal className="mt-10 grid border border-[#3A2430]/15 md:grid-cols-12">
+            <div className="bg-[#6E4A5E] p-7 text-[#FAF1EE] md:col-span-4 md:p-9">
+              <p className="font-mono text-[13px] text-[#FAF1EE]/70 font-medium">Digital gift vouchers</p>
               <p className="mt-4 font-serif text-[36px] leading-[1]">Give someone the gift of stillness.</p>
-              <ul className="mt-6 space-y-2 font-mono text-[12px] text-[#F3EDE4]/85">
-                {GIFT_VOUCHERS.map((v) => <li key={v.name} className="flex justify-between border-b border-[#F3EDE4]/15 pb-2"><span>{v.name.replace("Gift Voucher — ", "")}</span><span>{v.valueKsh ? formatKsh(v.valueKsh) : "From KSh 1,000"}</span></li>)}
+              <ul className="mt-6 space-y-2 font-mono text-[12px] text-[#FAF1EE]/85">
+                {GIFT_VOUCHERS.map((v) => <li key={v.name} className="flex justify-between border-b border-[#FAF1EE]/15 pb-2"><span>{v.name.replace("Gift Voucher — ", "")}</span><span>{v.valueKsh ? formatKsh(v.valueKsh) : "From KSh 1,000"}</span></li>)}
               </ul>
             </div>
             <div id="membership-enquiry" className="scroll-mt-24 p-7 md:col-span-8 md:p-9">
               {memberDone ? (
                 <div className="animate-fade-up">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4E6154] text-[#F3EDE4]"><Check className="h-5 w-5" /></span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#6E4A5E] text-[#FAF1EE]"><Check className="h-5 w-5" /></span>
                   <h3 className="mt-4 font-serif text-[32px] leading-none">Thank you — request received.</h3>
-                  <p className="mt-2 text-[14px] text-[#1C1618]/70">Reference <span className="font-mono">{memberDone.ref_code}</span> · {memberDone.tier_name}. Our membership concierge will be in touch.</p>
+                  <p className="mt-2 text-[14px] text-[#3A2430]/70">Reference <span className="font-mono">{memberDone.ref_code}</span> · {memberDone.tier_name}. Our team will be in touch.</p>
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <a href={memberDone.whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-[#4E6154] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#F3EDE4]"><MessageCircle className="h-3.5 w-3.5" /> Continue on WhatsApp</a>
-                    <button onClick={() => setMemberDone(null)} className="border border-[#1C1618]/25 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em]">New request</button>
+                    <a href={memberDone.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-full inline-flex items-center gap-2 bg-[#6E4A5E] px-5 py-3 font-mono text-[13px] text-[#FAF1EE] font-medium"><MessageCircle className="h-3.5 w-3.5" /> Continue on WhatsApp</a>
+                    <button onClick={() => setMemberDone(null)} className="border border-[#3A2430]/25 px-5 py-3 font-mono text-[13px] font-medium ">New request</button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={submitMembership}>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#9C5B46]">Membership &amp; gift enquiry</p>
+                  <p className="font-mono text-[13px] text-[#A4505F] font-medium">Membership &amp; gift enquiry</p>
                   <div className="mt-5 grid gap-5 sm:grid-cols-2">
                     <div>
                       <label className={labelCls} htmlFor="m-tier">Membership or voucher</label>
@@ -719,8 +665,8 @@ export default function SoraExperience() {
                     <div><label className={labelCls} htmlFor="m-email">Email (optional)</label><input id="m-email" type="email" value={memberForm.email} onChange={(e) => setMemberForm((m) => ({ ...m, email: e.target.value }))} className={fieldCls} /></div>
                     <div><label className={labelCls} htmlFor="m-msg">Message (optional)</label><input id="m-msg" value={memberForm.message} onChange={(e) => setMemberForm((m) => ({ ...m, message: e.target.value }))} className={fieldCls} /></div>
                   </div>
-                  {memberError && <p role="alert" className="mt-4 text-[13px] text-[#9C5B46]">{memberError}</p>}
-                  <button type="submit" disabled={memberBusy} className="mt-6 inline-flex items-center gap-3 bg-[#1C1618] px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.22em] text-[#F3EDE4] transition hover:bg-[#9C5B46] disabled:opacity-60">
+                  {memberError && <p role="alert" className="mt-4 text-[13px] text-[#A4505F]">{memberError}</p>}
+                  <button type="submit" disabled={memberBusy} className="rounded-full mt-6 inline-flex items-center gap-3 bg-[#3A2430] px-6 py-3.5 font-mono text-[13px] text-[#FAF1EE] transition hover:bg-[#A4505F] disabled:opacity-60 font-medium">
                     {memberBusy ? "Sending…" : "Send request"} <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </form>
@@ -731,41 +677,40 @@ export default function SoraExperience() {
       </section>
 
       {/* ───────── Visit + Footer ───────── */}
-      <footer id="visit" className="candle-glow bg-[#1C1618] text-[#F3EDE4]">
+      <footer id="visit" className="candle-glow bg-[#3A2430] text-[#FAF1EE]">
         <div className="mx-auto max-w-[1440px] px-5 pt-20 md:px-10">
-          <div className="grid gap-10 border-b border-[#F3EDE4]/15 pb-14 md:grid-cols-12">
+          <div className="grid gap-10 border-b border-[#FAF1EE]/15 pb-14 md:grid-cols-12">
             <div className="md:col-span-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[#C98A72]">07 — Visit</p>
-              <h2 className="mt-4 font-serif text-[44px] leading-[0.95] md:text-[60px]">{BRAND.address}</h2>
-              <p className="mt-4 text-[14px] text-[#F3EDE4]/65">{BRAND.hours} · Complimentary parking for guests</p>
+              <h2 className="font-serif text-[36px] leading-[1.08] md:text-[52px]">{BRAND.address}</h2>
+              <p className="mt-4 text-[14px] text-[#FAF1EE]/65">{BRAND.hours} · Complimentary parking for guests</p>
             </div>
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:col-span-7 lg:grid-cols-[1.5fr_1fr_1.2fr]">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#F3EDE4]/50">Contact</p>
-                <a href={`https://wa.me/${BRAND.whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="mt-3 block font-mono text-[13px] hover:text-[#C98A72]">{BRAND.whatsapp}</a>
-                <a href={`mailto:${BRAND.email}`} className="mt-1 block whitespace-nowrap text-[13px] text-[#F3EDE4]/80 hover:text-[#C98A72]">{BRAND.email}</a>
+                <p className="font-mono text-[13px] text-[#FAF1EE]/50 font-medium">Contact</p>
+                <a href={`https://wa.me/${BRAND.whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="mt-3 block font-mono text-[13px] hover:text-[#E8A9B0]">{BRAND.whatsapp}</a>
+                <a href={`mailto:${BRAND.email}`} className="mt-1 block whitespace-nowrap text-[13px] text-[#FAF1EE]/80 hover:text-[#E8A9B0]">{BRAND.email}</a>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#F3EDE4]/50]">Explore</p>
-                <div className="mt-3 flex flex-col gap-1 text-[13px] text-[#F3EDE4]/80">
-                  {NAV.map((n) => <a key={n.href} href={n.href} className="hover:text-[#C98A72]">{n.label}</a>)}
+                <p className="font-mono text-[13px] text-[#FAF1EE]/50] font-medium">Explore</p>
+                <div className="mt-3 flex flex-col gap-1 text-[13px] text-[#FAF1EE]/80">
+                  {NAV.map((n) => <a key={n.href} href={n.href} className="hover:text-[#E8A9B0]">{n.label}</a>)}
                 </div>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#F3EDE4]/50">Concierge</p>
-                <button onClick={() => setConciergeOpen(true)} className="mt-3 flex items-center gap-2 border border-[#F3EDE4]/25 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.2em] transition hover:border-[#C98A72]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#C98A72]" /> AI Wellness Concierge
+                <p className="font-mono text-[13px] text-[#FAF1EE]/50 font-medium">Help</p>
+                <button onClick={() => setConciergeOpen(true)} className="mt-3 flex items-center gap-2 border border-[#FAF1EE]/25 px-3 py-2 font-mono text-[13px] transition hover:border-[#E8A9B0] font-medium">
+                  <MessageCircle className="h-3.5 w-3.5" /> Ask a question
                 </button>
-                <Link href="/admin" className="mt-3 block font-mono text-[10px] uppercase tracking-[0.2em] text-[#F3EDE4]/50 hover:text-[#C98A72]">Sanctuary desk →</Link>
+                <Link href="/admin" className="mt-3 block font-mono text-[13px] text-[#FAF1EE]/50 hover:text-[#E8A9B0] font-medium">Staff login</Link>
               </div>
             </div>
           </div>
           <div className="overflow-hidden py-8 md:py-12">
-            <p className="whitespace-nowrap font-serif text-[22vw] italic leading-[0.8] tracking-[-0.04em] text-[#F3EDE4] md:text-[19vw]">Sora<span className="text-[#9C5B46]">.</span></p>
+            <p className="whitespace-nowrap font-serif text-[20vw] leading-[0.9] tracking-[-0.04em] text-[#FAF1EE] md:text-[14vw]">Sora</p>
           </div>
-          <div className="flex flex-col gap-2 border-t border-[#F3EDE4]/15 py-5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#F3EDE4]/45 sm:flex-row sm:justify-between">
+          <div className="flex flex-col gap-2 border-t border-[#FAF1EE]/15 py-5 font-mono text-[13px] text-[#FAF1EE]/45 sm:flex-row sm:justify-between font-medium">
             <span>© 2026 Sora Sanctuary Nairobi</span>
-            <span>Flagship template by Origin Technologies</span>
+            <span>Website by Origin Technologies</span>
           </div>
         </div>
       </footer>
