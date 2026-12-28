@@ -577,7 +577,7 @@ export default function SoraExperience() {
                       </div>
                       <div className="min-w-0">
                         <label className={labelCls} htmlFor="bk-date">Date</label>
-                        <input id="bk-date" type="date" min={minDate} value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} className={fieldCls} />
+                        <input id="bk-date" type="date" required min={minDate} value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} className={fieldCls} />
                       </div>
                     </div>
 
