@@ -1,4 +1,5 @@
 "use client";
+import { MobileStickyCta } from "./MobileStickyCta";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -69,6 +70,7 @@ export default function SoraExperience() {
     treatmentId: "basalt-stone", addOns: [], therapist: "any", date: "", slot: "11:00", payment: "M-Pesa 30% Deposit", name: "", phone: "", email: "", notes: "",
   });
   const [quick, setQuick] = useState({ treatmentId: "basalt-stone", therapist: "any", date: "" });
+  const [bookStep, setBookStep] = useState<1 | 2>(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -478,6 +480,16 @@ export default function SoraExperience() {
                 ) : (
                   <form onSubmit={submitBooking} className="mt-5 space-y-5">
                     <div>
+                      <div className="flex items-center justify-between text-[12px] font-medium text-[#3A2430]/70">
+                        <span>Step {bookStep} of 2 · {bookStep === 1 ? "Treatment & time" : "Your details & confirm"}</span>
+                        <span className="font-mono text-[#A4505F]">{bookStep === 1 ? "40%" : "82%"}</span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#3A2430]/10" role="progressbar" aria-valuenow={bookStep === 1 ? 40 : 82} aria-valuemin={0} aria-valuemax={100}>
+                        <div className="h-full bg-[#A4505F] transition-all duration-300" style={{ width: bookStep === 1 ? "40%" : "82%" }} />
+                      </div>
+                    </div>
+                    <div className={bookStep === 1 ? "space-y-5" : "hidden"}>
+                    <div>
                       <label className={labelCls} htmlFor="bk-treatment">Treatment</label>
                       <select id="bk-treatment" value={form.treatmentId} onChange={(e) => { const id = e.target.value; setForm((f) => ({ ...f, treatmentId: id })); const r = ritualForTreatment(id); if (r) setRitual(r); }} className={fieldCls}>
                         {CATEGORIES.map((c) => (
@@ -533,6 +545,11 @@ export default function SoraExperience() {
                       </div>
                     </div>
 
+                    <button type="button" onClick={() => setBookStep(2)} data-step-next className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#A4505F] py-3.5 text-[14px] font-medium text-[#FFF8F5] transition-all hover:bg-[#8E404F] active:scale-[0.98] cursor-pointer">
+                      Continue to your details <ArrowRight className="h-4 w-4" />
+                    </button>
+                    </div>
+                    <div className={bookStep === 2 ? "space-y-5" : "hidden"}>
                     <div className="grid gap-5 sm:grid-cols-2">
                       <div><label className={labelCls} htmlFor="bk-name">Full name</label><input id="bk-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Your name" className={fieldCls} /></div>
                       <div><label className={labelCls} htmlFor="bk-phone">Phone / WhatsApp</label><input id="bk-phone" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+254 7…" className={fieldCls} /></div>
@@ -553,9 +570,15 @@ export default function SoraExperience() {
 
                     {error && <p role="alert" className="border border-[#A4505F]/40 bg-[#A4505F]/10 px-3 py-2 text-[13px] text-[#A4505F]">{error}</p>}
 
-                    <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-3 bg-[#A4505F] py-4 font-mono text-[13px] text-[#FFF8F5] transition hover:bg-[#B5626F] disabled:opacity-60 font-medium">
-                      {submitting ? "Reserving…" : "Confirm reservation"} <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button type="button" onClick={() => setBookStep(1)} className="min-h-[48px] rounded-full border border-[#3A2430]/25 px-5 text-[13.5px] font-medium text-[#3A2430] hover:border-[#3A2430] cursor-pointer">
+                        ← Back
+                      </button>
+                      <button type="submit" disabled={submitting} className="flex min-h-[48px] flex-1 items-center justify-center gap-3 rounded-full bg-[#A4505F] py-3.5 font-mono text-[13px] text-[#FFF8F5] transition-all hover:bg-[#8E404F] active:scale-[0.98] disabled:opacity-60 font-medium cursor-pointer">
+                        {submitting ? "Reserving…" : "Confirm reservation"} <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    </div>
                   </form>
                 )}
               </div>
@@ -700,6 +723,7 @@ export default function SoraExperience() {
         </div>
       </footer>
 
+      <MobileStickyCta hidden={conciergeOpen} />
       <AiConcierge open={conciergeOpen} onClose={() => setConciergeOpen(false)} onAction={onConciergeAction} />
     </div>
   );
