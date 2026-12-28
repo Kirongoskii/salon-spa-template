@@ -6,7 +6,7 @@ const cormorant = Bodoni_Moda({ subsets: ["latin"], variable: "--font-cormorant"
 const dm = Jost({ subsets: ["latin"], variable: "--font-dm", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Sora Sanctuary Nairobi — Holistic Spa, Hair Atelier & Botanical Wellness in Gigiri",
+  title: "Spa, massage & hair salon in Gigiri, Nairobi | Sora Sanctuary",
   description:
     "An upscale holistic spa, hair studio and botanical wellness sanctuary on Limuru Road, Gigiri, Nairobi. Explore basalt stone rituals, botanical facials and scalp rituals, and reserve with your preferred therapist.",
   openGraph: {

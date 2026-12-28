@@ -237,54 +237,39 @@ export default function SoraExperience() {
         )}
       </header>
 
-      <section id="top" className="relative flex flex-col bg-[#FAF1EE] pt-16 text-[#3A2430] md:pt-[72px] lg:h-[100svh] lg:min-h-[540px]">
-        <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-12">
-          <div className="order-2 flex flex-col justify-center px-5 py-8 md:px-10 lg:order-1 lg:col-span-6 lg:py-4">
-            <h1 className="animate-fade-up font-serif text-[44px] leading-[1.02] tracking-[-0.03em] sm:text-[56px] lg:text-[clamp(2.6rem,min(5vw,10svh),5rem)]">
-              Time to slow down and be looked after.
-            </h1>
-            <p className="animate-fade-up-1 mt-4 max-w-md text-[15px] leading-relaxed text-[#3A2430]/75 md:text-[16px]">
-              A spa and hair salon in Gigiri, offering massage, facials and hair care in a calm, quiet setting.
-            </p>
-            <div className="animate-fade-up-2 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href="#book" className="group inline-flex items-center gap-3 rounded-full bg-[#A4505F] px-6 py-3.5 text-[14px] font-medium text-[#FFF8F5] transition hover:bg-[#B5626F]">
-                Book an appointment <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-              </a>
-              <a href="#menu" className="inline-flex items-center py-2 text-[14px] font-medium text-[#3A2430] underline decoration-[#3A2430]/30 underline-offset-[6px] transition hover:decoration-[#3A2430]">
-                See treatments and prices
-              </a>
+      <section id="top" className="relative bg-[#FAF1EE] pt-24 pb-16 text-[#3A2430] md:pt-28 md:pb-20">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-10">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="text-center lg:col-span-6 lg:text-left">
+              <p className="text-[13px] font-medium text-[#A4505F]">
+                Limuru Road, Gigiri · Nairobi
+              </p>
+              <h1 className="animate-fade-up mt-3 font-serif text-[38px] leading-[1.06] tracking-[-0.02em] sm:text-[48px] lg:text-[54px]">
+                A quiet spa and hair salon in Gigiri for unhurried care.
+              </h1>
+              <p className="animate-fade-up-1 mx-auto mt-5 max-w-md text-[15.5px] leading-relaxed text-[#3A2430]/78 lg:mx-0">
+                Basalt stone massage, botanical facials and hair care in calm, private rooms — with transparent KSh pricing and instant online booking.
+              </p>
+              <div className="animate-fade-up-2 mt-8">
+                <a
+                  href="#book"
+                  className="group inline-flex items-center gap-3 rounded-full bg-[#A4505F] px-8 py-4 text-[14.5px] font-medium text-[#FFF8F5] transition hover:bg-[#8E404F]"
+                >
+                  Book a treatment <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </a>
+              </div>
             </div>
-          </div>
-          <div className="relative order-1 h-[36svh] min-h-[260px] overflow-hidden lg:order-2 lg:col-span-6 lg:h-auto lg:min-h-0">
-            <Image src="/images/hero-sanctuary.webp" alt="Limewash arches and a dark stone soaking basin inside Sora Sanctuary" fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="animate-kenburns object-cover object-[62%_50%]" />
-          </div>
-        </div>
-
-        <div className="bg-[#3A2430] text-[#FAF1EE]">
-          {/* Quick Ritual Booking Bar */}
-          <div className="animate-fade-up-3 mx-auto max-w-[1440px] md:px-6">
-            <div className="grid grid-cols-2 divide-[#FAF1EE]/15 md:grid-cols-[1.4fr_1.2fr_1fr_auto] md:divide-x">
-              <label className="relative col-span-2 border-b border-[#FAF1EE]/15 px-4 py-2.5 md:col-span-1 md:border-b-0 md:py-3">
-                <span className="block font-mono text-[13px] text-[#E8A9B0] font-medium">Treatment</span>
-                <select value={quick.treatmentId} onChange={(e) => setQuick((q) => ({ ...q, treatmentId: e.target.value }))} className="mt-0.5 w-full appearance-none bg-transparent pr-6 text-[13px] text-[#FAF1EE] focus:outline-none [&>option]:text-[#3A2430]">
-                  {TREATMENTS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#FAF1EE]/60" />
-              </label>
-              <label className="relative border-r border-[#FAF1EE]/15 px-4 py-2.5 md:border-r-0 md:py-3">
-                <span className="block font-mono text-[13px] text-[#E8A9B0] font-medium">Therapist</span>
-                <select value={quick.therapist} onChange={(e) => setQuick((q) => ({ ...q, therapist: e.target.value }))} className="mt-0.5 w-full appearance-none bg-transparent pr-6 text-[13px] text-[#FAF1EE] focus:outline-none [&>option]:text-[#3A2430]">
-                  {THERAPISTS.map((t) => <option key={t.id} value={t.id}>{t.id === "any" ? "First available" : t.name}</option>)}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#FAF1EE]/60" />
-              </label>
-              <label className="px-4 py-2.5 md:py-3">
-                <span className="block font-mono text-[13px] text-[#E8A9B0] font-medium">Date</span>
-                <input type="date" min={minDate} value={quick.date} onChange={(e) => setQuick((q) => ({ ...q, date: e.target.value }))} className="mt-0.5 w-full bg-transparent text-[13px] text-[#FAF1EE] [color-scheme:dark] focus:outline-none" />
-              </label>
-              <button onClick={applyQuick} className="col-span-2 flex items-center justify-center gap-2 bg-[#A4505F] px-7 py-3.5 font-mono text-[13px] text-[#FFF8F5] transition hover:bg-[#B5626F] md:col-span-1 font-medium">
-                Check availability <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+            <div className="lg:col-span-6">
+              <div className="relative mx-auto aspect-[4/5] max-w-[460px] overflow-hidden rounded-t-[200px] bg-[#EEDBD5] shadow-[0_24px_60px_-24px_rgba(58,36,48,0.3)]">
+                <Image
+                  src="/images/hero-sanctuary.webp"
+                  alt="Limewash arches and a dark stone soaking basin inside Sora Sanctuary in Gigiri"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 460px"
+                  className="object-cover object-[62%_50%]"
+                />
+              </div>
             </div>
           </div>
         </div>
