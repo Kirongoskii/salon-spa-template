@@ -1,7 +1,7 @@
 "use client";
 import { MobileStickyCta } from "./MobileStickyCta";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, X, MessageCircle } from "lucide-react";
@@ -136,8 +136,39 @@ export default function SoraExperience() {
     }
   };
 
+  const bookStep1Ref = useRef<HTMLDivElement>(null);
+
+  const validateBookStep1 = (): boolean => {
+    const container = bookStep1Ref.current;
+    if (!container) return true;
+    const controls = Array.from(
+      container.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")
+    );
+    for (const el of controls) {
+      if (!el.checkValidity()) {
+        el.reportValidity();
+        el.focus();
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const advanceBookStep = () => {
+    if (validateBookStep1()) setBookStep(2);
+  };
+
   const submitBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (bookStep === 1) {
+      advanceBookStep();
+      return;
+    }
+    if (!validateBookStep1()) {
+      setBookStep(1);
+      setTimeout(() => validateBookStep1(), 0);
+      return;
+    }
     setError(null);
     if (!form.name.trim() || !form.phone.trim() || !form.date) {
       setError("Please add your name, phone number and preferred date.");
@@ -470,25 +501,48 @@ export default function SoraExperience() {
                         <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-[#3A2430]/55">{k}</dt><dd className="text-right">{v}</dd></div>
                       ))}
                     </dl>
+                    <div className="mt-5 rounded-xl border border-[#3A2430]/12 bg-white/70 p-4 text-[13px] leading-relaxed text-[#3A2430]/80">
+                      <p className="font-semibold text-[#3A2430]">What happens next</p>
+                      <ul className="mt-1.5 space-y-1">
+                        <li>1. Keep booking code <strong className="font-mono text-[#3A2430]">{confirmation.ref_code}</strong> handy.</li>
+                        <li>2. Our reception will confirm on WhatsApp shortly, or you can message us directly below.</li>
+                      </ul>
+                    </div>
                     <div className="mt-6 flex flex-wrap gap-3">
-                      <a href={confirmation.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-full inline-flex items-center gap-2 bg-[#6E4A5E] px-5 py-3 font-mono text-[13px] text-[#FAF1EE] font-medium">
+                      <a href={confirmation.whatsappUrl} target="_blank" rel="noopener noreferrer" className="rounded-full inline-flex items-center gap-2 bg-[#6E4A5E] px-5 py-3 font-mono text-[13px] font-medium text-[#FAF1EE] transition-all hover:bg-[#57394A] active:scale-[0.98]">
                         <MessageCircle className="h-3.5 w-3.5" /> Confirm on WhatsApp
                       </a>
-                      <button onClick={() => setConfirmation(null)} className="border border-[#3A2430]/25 px-5 py-3 font-mono text-[13px] font-medium ">Book another</button>
+                      <button type="button" onClick={() => { setConfirmation(null); setBookStep(1); }} className="cursor-pointer rounded-full border border-[#3A2430]/25 px-5 py-3 font-mono text-[13px] font-medium transition-all hover:border-[#3A2430] active:scale-[0.98]">Book another</button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={submitBooking} className="mt-5 space-y-5">
+                  <form
+                    onSubmit={submitBooking}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && bookStep === 1 && (e.target as HTMLElement).tagName !== "TEXTAREA" && (e.target as HTMLElement).tagName !== "BUTTON") {
+                        e.preventDefault();
+                        advanceBookStep();
+                      }
+                    }}
+                    onInvalidCapture={(e) => {
+                      if (bookStep === 2 && bookStep1Ref.current?.contains(e.target as Node)) {
+                        e.preventDefault();
+                        const target = e.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+                        setBookStep(1);
+                        setTimeout(() => { target.reportValidity(); target.focus(); }, 0);
+                      }
+                    }}
+                    className="mt-5 space-y-5"
+                  >
                     <div>
                       <div className="flex items-center justify-between text-[12px] font-medium text-[#3A2430]/70">
                         <span>Step {bookStep} of 2 · {bookStep === 1 ? "Treatment & time" : "Your details & confirm"}</span>
-                        <span className="font-mono text-[#A4505F]">{bookStep === 1 ? "40%" : "82%"}</span>
                       </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#3A2430]/10" role="progressbar" aria-valuenow={bookStep === 1 ? 40 : 82} aria-valuemin={0} aria-valuemax={100}>
-                        <div className="h-full bg-[#A4505F] transition-all duration-300" style={{ width: bookStep === 1 ? "40%" : "82%" }} />
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#3A2430]/10" role="progressbar" aria-valuenow={bookStep} aria-valuemin={1} aria-valuemax={2} aria-valuetext={`Step ${bookStep} of 2`}>
+                        <div className="h-full bg-[#A4505F] transition-all duration-300" style={{ width: bookStep === 1 ? "35%" : "80%" }} />
                       </div>
                     </div>
-                    <div className={bookStep === 1 ? "space-y-5" : "hidden"}>
+                    <div ref={bookStep1Ref} className={bookStep === 1 ? "space-y-5" : "hidden"}>
                     <div>
                       <label className={labelCls} htmlFor="bk-treatment">Treatment</label>
                       <select id="bk-treatment" value={form.treatmentId} onChange={(e) => { const id = e.target.value; setForm((f) => ({ ...f, treatmentId: id })); const r = ritualForTreatment(id); if (r) setRitual(r); }} className={fieldCls}>
@@ -545,7 +599,7 @@ export default function SoraExperience() {
                       </div>
                     </div>
 
-                    <button type="button" onClick={() => setBookStep(2)} data-step-next className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#A4505F] py-3.5 text-[14px] font-medium text-[#FFF8F5] transition-all hover:bg-[#8E404F] active:scale-[0.98] cursor-pointer">
+                    <button type="button" onClick={advanceBookStep} data-step-next className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#A4505F] py-3.5 text-[14px] font-medium text-[#FFF8F5] transition-all hover:bg-[#8E404F] active:scale-[0.98] cursor-pointer">
                       Continue to your details <ArrowRight className="h-4 w-4" />
                     </button>
                     </div>
