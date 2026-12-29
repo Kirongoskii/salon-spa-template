@@ -60,12 +60,12 @@ function tomorrow(): string {
 }
 
 export default function SoraExperience() {
-  const [activeRitualIdx, setActiveRitualIdx] = useState<number>(0);
   const [scrolled, setScrolled] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const [category, setCategory] = useState<Category | "All">("All");
   const [ritual, setRitual] = useState<RitualWorld>("Deep Tissue & Basalt Stone");
+  const [signaturePreview, setSignaturePreview] = useState<RitualWorld>("Deep Tissue & Basalt Stone");
 
   const [form, setForm] = useState<BookingForm>({
     treatmentId: "basalt-stone", addOns: [], therapist: "any", date: "", slot: "11:00", payment: "M-Pesa 30% Deposit", name: "", phone: "", email: "", notes: "",
@@ -309,44 +309,82 @@ export default function SoraExperience() {
         </div>
       </section>
 
-      {/* ───────── Philosophy / Rituals index ───────── */}
+      {/* ───────── Signature treatments: calm typographic index ───────── */}
       <section id="rituals" className="relative bg-[#FAF1EE] py-20 md:py-28">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10">
-          <EditorialReveal className="grid gap-8 md:grid-cols-12">
-            <div className="md:col-span-4">
-              <p className="max-w-xs text-[14px] leading-relaxed text-[#3A2430]/70">
-                Sora means sky in Japanese. Our sanctuary is built around slowness: warm stone underfoot, limewash that breathes, and therapists who never watch the clock.
-              </p>
-            </div>
-            <h2 className="font-serif text-[36px] leading-[1.08] tracking-[-0.015em] md:col-span-8 md:text-[52px]">
+          <EditorialReveal className="grid gap-6 border-b border-[#3A2430]/15 pb-10 md:grid-cols-12 md:items-end">
+            <h2 className="font-serif text-[clamp(2.6rem,5.6vw,5.2rem)] leading-[1.0] tracking-[-0.02em] md:col-span-8">
               Our signature treatments.
             </h2>
+            <p className="max-w-sm text-[14.5px] leading-relaxed text-[#3A2430]/70 md:col-span-4 md:justify-self-end">
+              Sora means sky in Japanese. Our sanctuary is built around slowness: warm stone underfoot, limewash that breathes, and therapists who never watch the clock.
+            </p>
           </EditorialReveal>
 
-          <div className="mt-14 grid gap-px border border-[#3A2430]/15 bg-[#3A2430]/15 md:grid-cols-12">
-            <EditorialReveal className="relative min-h-[320px] bg-[#FAF1EE] md:col-span-5 md:min-h-[560px]">
-              <Image src="/images/ritual-massage.webp" alt="Amber botanical oils, basalt stones and linen on travertine" fill sizes="(max-width: 768px) 100vw, 42vw" className="object-cover" />
-            </EditorialReveal>
-            <div className="bg-[#FAF1EE] md:col-span-7">
+          <div className="mt-4 grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <ol className="lg:col-span-7">
               {RITUAL_WORLDS.map((w, i) => {
                 const t = TREATMENTS.find((x) => x.id === w.treatmentId)!;
+                const selected = signaturePreview === w.name;
                 return (
-                  <EditorialReveal key={w.name} delay={i * 80}>
-                    <button onClick={() => { selectRitualWorld(w.name); scrollTo("sanctuary"); }} className="group grid w-full grid-cols-[1fr_auto] items-start gap-5 border-b border-[#3A2430]/15 px-5 py-6 text-left transition-colors duration-500 hover:bg-[#F1E1DC] md:px-8 md:py-8">
-                      <span>
-                        <span className="block font-serif text-[24px] leading-[1.15] transition-transform duration-500 group-hover:translate-x-1 md:text-[30px]">{w.name}</span>
-                        <span className="mt-2 block max-w-lg text-[13px] leading-relaxed text-[#3A2430]/65">{w.note}</span>
+                  <li key={w.name} className="border-b border-[#3A2430]/15">
+                    <button
+                      type="button"
+                      onClick={() => { setSignaturePreview(w.name); selectRitualWorld(w.name); scrollTo("sanctuary"); }}
+                      onMouseEnter={() => setSignaturePreview(w.name)}
+                      onFocus={() => setSignaturePreview(w.name)}
+                      className="group grid w-full cursor-pointer grid-cols-[2.4rem_1fr] items-baseline gap-x-3 py-7 text-left sm:grid-cols-[3rem_1fr_auto] sm:gap-x-6 md:py-9"
+                    >
+                      <span className={"font-serif text-[18px] italic transition-colors " + (selected ? "text-[#A4505F]" : "text-[#3A2430]/40")}>
+                        {i + 1}
                       </span>
-                      <span className="flex flex-col items-end gap-2">
-                        <span className="font-mono text-[11px] text-[#3A2430]/70">{t.durationMin} min</span>
-                        <span className="font-mono text-[11px]">{formatKsh(t.priceKsh)}</span>
-                        <ArrowUpRight className="mt-2 h-4 w-4 text-[#A4505F] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      <span className="min-w-0">
+                        <span
+                          className={
+                            "block font-serif text-[clamp(2rem,4vw,3.6rem)] leading-[1.04] tracking-[-0.015em] transition-colors duration-500 " +
+                            (selected ? "text-[#3A2430]" : "text-[#3A2430]/45 group-hover:text-[#3A2430]/80")
+                          }
+                        >
+                          {w.name}
+                        </span>
+                        <span className={"mt-3 block max-w-lg text-[14px] leading-relaxed transition-colors duration-500 " + (selected ? "text-[#3A2430]/75" : "text-[#3A2430]/45")}>
+                          {w.note}
+                        </span>
+                      </span>
+                      <span className="col-start-2 mt-3 flex items-baseline gap-4 text-[13px] sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end sm:gap-1.5">
+                        <span className="font-mono text-[#3A2430]/60">{t.durationMin} min</span>
+                        <span className="font-mono text-[#3A2430]">{formatKsh(t.priceKsh)}</span>
+                        <span className="inline-flex items-center gap-1 font-mono text-[#A4505F]">
+                          Book <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </span>
                       </span>
                     </button>
-                  </EditorialReveal>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
+
+            <EditorialReveal delay={120} className="hidden lg:col-span-5 lg:block">
+              <figure className="lg:sticky lg:top-28">
+                <div className="relative aspect-[4/5] overflow-hidden bg-[#EFE0DB]">
+                  {RITUAL_WORLDS.map((w) => (
+                    <Image
+                      key={w.name}
+                      src={RITUAL_PHOTOS[w.name].src}
+                      alt={signaturePreview === w.name ? RITUAL_PHOTOS[w.name].alt : ""}
+                      aria-hidden={signaturePreview !== w.name}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      className={"object-cover transition-opacity duration-700 ease-out " + (signaturePreview === w.name ? "opacity-100" : "opacity-0")}
+                    />
+                  ))}
+                </div>
+                <figcaption className="mt-4 flex items-baseline justify-between gap-4 text-[13.5px] text-[#3A2430]/70">
+                  <span className="font-serif text-[20px] italic text-[#3A2430]">{signaturePreview}</span>
+                  <span>{RITUAL_WORLDS.find((w) => w.name === signaturePreview)?.mood}</span>
+                </figcaption>
+              </figure>
+            </EditorialReveal>
           </div>
         </div>
       </section>
@@ -418,14 +456,6 @@ export default function SoraExperience() {
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[#3A2430]/70">
               Walnut-framed mirrors, aged brass and warm plaster light. Our creative director Faith M. pairs couture cutting with rosemary scalp steam and restorative massage — healthy hair begins at the root.
             </p>
-            <div className="mt-8 grid grid-cols-3 divide-x divide-[#3A2430]/15 border-y border-[#3A2430]/15">
-              {[["12", "years directing"], ["4", "senior stylists"], ["75", "min scalp treatment"]].map(([n, l]) => (
-                <div key={l} className="px-3 py-4 first:pl-0">
-                  <p className="font-serif text-[38px] leading-none">{n}</p>
-                  <p className="mt-1 font-mono text-[13px] text-[#3A2430]/55 font-medium">{l}</p>
-                </div>
-              ))}
-            </div>
             <button onClick={() => { setCategory("Hair Atelier"); scrollTo("menu"); }} className="mt-8 inline-flex w-fit items-center gap-3 border-b border-[#3A2430] pb-1 font-mono text-[13px] font-medium ">
               See hair treatments <ArrowRight className="h-3.5 w-3.5" />
             </button>
