@@ -271,30 +271,30 @@ export default function SoraExperience() {
         )}
       </header>
 
-      <section id="top" className="relative bg-[#221118] pt-24 pb-16 text-[#FAF1EE] md:pt-32 md:pb-24">
+      <section id="top" className="relative border-b border-[#3A2430]/10 bg-[#FAF3F0] pt-24 pb-16 text-[#3A2430] md:pt-30 md:pb-24">
         <div className="mx-auto max-w-[1280px] px-5 md:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
             <div className="text-center lg:col-span-7 lg:text-left">
-              <p className="text-[13.5px] font-medium text-[#E8A9B0]">
+              <p className="font-mono text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#9A4252]">
                 Limuru Road, Gigiri · Nairobi
               </p>
-              <h1 className="animate-fade-up mt-4 font-serif text-[clamp(46px,6.8vw,86px)] leading-[0.94] tracking-[-0.03em] text-[#FAF1EE]">
+              <h1 className="animate-fade-up mt-4 font-serif text-[clamp(44px,6.2vw,80px)] leading-[0.95] tracking-[-0.028em] text-[#3A2430]">
                 A quiet Gigiri spa for unhurried care.
               </h1>
-              <p className="animate-fade-up-1 mx-auto mt-6 max-w-md text-[16.5px] leading-relaxed text-[#FAF1EE]/75 lg:mx-0">
-                Basalt stone massage, botanical facials and scalp-first hair care in calm, private rooms.
+              <p className="animate-fade-up-1 mx-auto mt-6 max-w-md text-[16.5px] leading-relaxed text-[#5C414E] lg:mx-0">
+                Basalt stone massage, botanical facials and scalp-first hair care in calm, private rooms — with transparent KSh pricing.
               </p>
               <div className="animate-fade-up-2 mt-9">
                 <a
                   href="#book"
-                  className="group inline-flex items-center gap-3 rounded-full bg-[#FAF1EE] px-9 py-4 text-[15px] font-semibold text-[#221118] transition hover:bg-[#E8A9B0]"
+                  className="group inline-flex items-center gap-3 rounded-full bg-[#3A2430] px-9 py-4 text-[15px] font-semibold text-[#FAF3F0] transition hover:bg-[#9A4252]"
                 >
                   Book a treatment <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                 </a>
               </div>
             </div>
             <div className="lg:col-span-5">
-              <div className="relative mx-auto aspect-[4/5] max-w-[440px] overflow-hidden rounded-t-[220px] bg-[#3A2430] shadow-[0_32px_72px_-20px_rgba(0,0,0,0.7)]">
+              <div className="relative mx-auto aspect-[4/5] max-w-[440px] overflow-hidden rounded-t-[220px] bg-[#EFE3DE] shadow-[0_28px_64px_-24px_rgba(58,36,48,0.22)]">
                 <Image
                   src="/images/hero-sanctuary.webp"
                   alt="Limewash arches and a dark stone soaking basin inside Sora Sanctuary in Gigiri"
@@ -352,71 +352,6 @@ export default function SoraExperience() {
       </section>
 
       {/* ───────── Treatment Menu ───────── */}
-      
-      {/* TYPOGRAPHY-LED RITUAL SELECTOR */}
-      <section className="border-y border-[#FAF1EE]/10 bg-[#221118] py-20 text-[#FAF1EE] md:py-28">
-        <div className="mx-auto max-w-[1280px] px-5 md:px-10">
-          <p className="mb-6 font-mono text-[13px] text-[#E8A9B0]">What does your body need today?</p>
-          {(() => {
-            const rituals = [
-              {
-                word: "MASSAGE",
-                cat: "Body & Massage",
-                desc: "Heated Rift Valley basalt stones and slow deep-tissue work in sound-softened private suites.",
-                meta: "60 – 90 min · From KSh 6,500",
-              },
-              {
-                word: "FACIALS",
-                cat: "Skin & Facials",
-                desc: "Botanical enzymatic resurfacing, lymphatic sculpting, and barrier-repair hydration tailored to Nairobi’s altitude.",
-                meta: "60 – 75 min · From KSh 7,500",
-              },
-              {
-                word: "HAIR",
-                cat: "Hair & Scalp",
-                desc: "Japanese-inspired scalp steam rituals, silk presses, and precision cuts that prioritise long-term hair health.",
-                meta: "45 – 120 min · From KSh 4,500",
-              },
-            ];
-            const cur = rituals[activeRitualIdx] ?? rituals[0];
-            return (
-              <div className="grid items-end gap-10 lg:grid-cols-12">
-                <div className="flex flex-col items-start gap-1 lg:col-span-7" role="tablist" aria-label="Spa rituals">
-                  {rituals.map((r, idx) => {
-                    const isSel = idx === activeRitualIdx;
-                    return (
-                      <button
-                        key={r.word}
-                        type="button"
-                        role="tab"
-                        aria-selected={isSel}
-                        onClick={() => setActiveRitualIdx(idx)}
-                        className={
-                          "cursor-pointer text-left font-serif text-[clamp(3.2rem,8vw,6.8rem)] leading-[0.92] tracking-[-0.03em] transition-colors " +
-                          (isSel ? "text-[#E8A9B0]" : "text-[#FAF1EE]/20 hover:text-[#FAF1EE]/60")
-                        }
-                      >
-                        {r.word}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="border-t border-[#FAF1EE]/15 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-10 lg:pt-0">
-                  <p className="text-[19px] leading-relaxed text-[#FAF1EE]/88">{cur.desc}</p>
-                  <p className="mt-4 font-mono text-[13px] text-[#E8A9B0]">{cur.meta}</p>
-                  <a
-                    href="#menu"
-                    onClick={() => { document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" }); }}
-                    className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-[#FAF1EE] px-8 py-3.5 text-[14px] font-semibold text-[#221118] transition hover:bg-[#E8A9B0]"
-                  >
-                    See {cur.word.toLowerCase()} menu <ArrowRight className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
-            );
-          })()}
-        </div>
-      </section>
 
       <section id="menu" className="candle-glow relative bg-[#3A2430] py-20 text-[#FAF1EE] md:py-28">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10">
